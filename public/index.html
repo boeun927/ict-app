@@ -1,0 +1,3107 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Professional Service팀 실적</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap">
+  <!-- SheetJS 엑셀 파서 (다중 CDN fallback) -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script>
+    if (typeof XLSX === 'undefined') {
+      document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"><\/script>');
+    }
+  </script>
+  <style>
+    /* 디자인 토큰 및 테마 설정 (라이트/다크 모드 지원) */
+    :root {
+      --bg: #f4f5f6;
+      --surface: #ffffff;
+      --fg: #1d2024;
+      --muted: #6b7178;
+      --line: #cfd3d8;
+      --head: #575c63;
+      --head-fg: #ffffff;
+      --sub: #e1e4e8;
+      --cat: #eaedf0;
+      --sumrow: #f6f7f9;
+      --filled: #fff3b0;
+      --accent: #1f5fbf;
+      --accent-soft: #eef4fc;
+      --accent-fg: #ffffff;
+      --danger: #c62828;
+      --danger-soft: #fdecea;
+      --ok: #2e7d32;
+      --ok-soft: #e8f5e9;
+      --warn: #a15c00;
+      --font: 'Noto Sans KR', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #15171a;
+        --surface: #1d2024;
+        --fg: #e8eaed;
+        --muted: #9aa1a9;
+        --line: #3a3f46;
+        --head: #43484f;
+        --head-fg: #f2f3f4;
+        --sub: #30343a;
+        --cat: #282c32;
+        --sumrow: #23262b;
+        --filled: #594d12;
+        --accent: #6ea2f0;
+        --accent-soft: #1d2d44;
+        --accent-fg: #0c1626;
+        --danger: #ff8a80;
+        --danger-soft: #3d1c1c;
+        --ok: #7bd88a;
+        --ok-soft: #1b3320;
+        --warn: #f0b35a;
+        color-scheme: dark;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font);
+      font-size: 13px;
+      line-height: 1.4;
+      padding-block: 16px 48px;
+      padding-left: max(16px, env(safe-area-inset-left, 0px));
+      padding-right: max(16px, env(safe-area-inset-right, 0px));
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    h1 {
+      font-size: 19px;
+      margin: 0;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: 12.5px;
+      margin-top: 3px;
+    }
+
+    /* 팀 선택 탭 내비게이션 */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 14px 0 12px;
+      border-bottom: 2px solid var(--line);
+      padding-bottom: 10px;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--muted);
+      border-radius: 6px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border-color: var(--accent);
+      box-shadow: 0 2px 4px rgba(31, 95, 191, 0.2);
+    }
+
+    /* 상단 도구 모음 */
+    .bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 10px;
+      align-items: center;
+      margin: 10px 0 10px;
+    }
+
+    .bar .grow {
+      flex: 1 1 auto;
+    }
+
+    button, select, input {
+      font: inherit;
+      color: inherit;
+    }
+
+    .btn {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      border-radius: 6px;
+      padding: 6px 12px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .btn.primary {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .btn.primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn.excel {
+      background: #107c41;
+      color: #ffffff;
+      border-color: #0b5c30;
+      font-weight: 600;
+    }
+
+    .btn.excel:hover {
+      background: #0b5c30;
+    }
+
+    .btn.armed, .armed {
+      background: var(--danger) !important;
+      color: #ffffff !important;
+      border-color: var(--danger) !important;
+    }
+
+    .search {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      border-radius: 6px;
+      padding: 6px 11px;
+      width: 220px;
+      max-width: 100%;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .status {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 99px;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      background: var(--surface);
+    }
+
+    .status.ok { color: var(--ok); }
+    .status.warn { color: var(--warn); }
+    .status.busy { color: var(--muted); }
+
+    .legend {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 10px;
+    }
+
+    .legend i {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      vertical-align: -2px;
+      margin-right: 5px;
+    }
+
+    /* 메인 시트 스크롤 영역 */
+    .scroller {
+      overflow: auto;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      height: calc(100vh - 190px);
+      min-height: 400px;
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    table {
+      border-collapse: separate;
+      border-spacing: 0;
+      table-layout: fixed;
+      width: max-content;
+    }
+
+    th, td {
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      padding: 0;
+      height: 28px;
+      font-weight: 400;
+    }
+
+    thead th {
+      position: sticky;
+      background: var(--head);
+      color: var(--head-fg);
+      text-align: center;
+      font-weight: 600;
+      z-index: 3;
+    }
+
+    thead tr:first-child th {
+      top: 0;
+      height: 30px;
+    }
+
+    thead tr:nth-child(2) th {
+      top: 30px;
+      background: var(--sub);
+      color: var(--fg);
+      height: 24px;
+      font-size: 12px;
+    }
+
+    thead th.mh {
+      background: var(--sub);
+      color: var(--fg);
+    }
+
+    /* 열 너비 정의 */
+    .w-no { width: 42px; }
+    .w-name { width: 112px; }
+    .w-pos { width: 84px; }
+    .w-status { width: 72px; }
+    .w-cat { width: 62px; }
+    .w-proj { width: 400px; }
+    .w-m { width: 62px; }
+    .w-x { width: 42px; }
+    .w-px { width: 76px; }
+
+    td.c-no {
+      text-align: center;
+      font-weight: 700;
+      vertical-align: middle;
+      background: var(--surface);
+    }
+
+    td.c-name {
+      vertical-align: middle;
+      text-align: center;
+      background: var(--surface);
+      padding: 8px 6px;
+    }
+
+    td.c-pos {
+      vertical-align: middle;
+      text-align: center;
+      background: var(--surface);
+    }
+
+    td.c-status {
+      vertical-align: middle;
+      text-align: center;
+      background: var(--surface);
+      padding: 4px;
+    }
+
+    td.c-status select {
+      font-weight: 700;
+      padding: 3px 4px;
+      border-radius: 4px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    td.c-status select[data-c="재직"] {
+      color: var(--ok);
+      background: var(--ok-soft);
+    }
+
+    td.c-status select[data-c="퇴사"] {
+      color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    tbody.person.is-resigned td.c-name,
+    tbody.person.is-resigned td.c-no {
+      opacity: 0.65;
+    }
+
+    td.c-cat {
+      background: var(--cat);
+      text-align: center;
+    }
+
+    td.c-proj {
+      background: var(--surface);
+    }
+
+    td.c-m {
+      text-align: center;
+      background: var(--surface);
+    }
+
+    tbody.person td.c-m.yel { background: var(--filled); }
+
+    tbody.person td.c-m.bad { background: var(--danger-soft); color: var(--danger); box-shadow: inset 0 0 0 1px var(--danger); }
+    td.c-m.bad input { color: var(--danger); font-weight: 700; background: transparent; }
+    /* 사용자가 직접 지정한 칸 색 (자동 색보다 우선) */
+    tbody.person td.c-m[data-cc] { box-shadow: none; color: var(--fg); }
+    tbody.person td.c-m[data-cc] input { color: var(--fg); font-weight: 600; }
+    tbody.person td.c-m[data-cc="white"]  { background: var(--surface); }
+    tbody.person td.c-m[data-cc="yellow"] { background: var(--filled); }
+    tbody.person td.c-m[data-cc="red"]    { background: var(--danger-soft); box-shadow: inset 0 0 0 1px var(--danger); }
+    tbody.person td.c-m[data-cc="green"]  { background: color-mix(in srgb, #2e9e4f 30%, var(--surface)); }
+    tbody.person td.c-m[data-cc="blue"]   { background: color-mix(in srgb, #2f7de1 28%, var(--surface)); }
+    tbody.person td.c-m[data-cc="orange"] { background: color-mix(in srgb, #f08a24 32%, var(--surface)); }
+    tbody.person td.c-m[data-cc="purple"] { background: color-mix(in srgb, #8e55c9 26%, var(--surface)); }
+    tbody.person td.c-m[data-cc="gray"]   { background: color-mix(in srgb, #7b8088 30%, var(--surface)); }
+    /* 확인 토글 */
+    .okbtn { border:1px solid var(--line); background:var(--surface); color:var(--muted); width:22px; height:20px; border-radius:10px; font-size:11px; line-height:1; cursor:pointer; padding:0; }
+    .okbtn:hover { border-color:var(--ok); color:var(--ok); }
+    .okbtn.on { background:var(--ok); border-color:var(--ok); color:#fff; font-weight:700; }
+    .btn-ok-all { border:1px solid var(--line); background:var(--surface); border-radius:5px; font-size:11px; padding:2px 7px; cursor:pointer; color:var(--ok); font-weight:600; }
+    .btn-ok-all:hover { background:var(--ok-soft); border-color:var(--ok); }
+    #colorMenu { position:fixed; z-index:1200; background:var(--surface); color:var(--fg); border:1px solid var(--line); border-radius:8px; box-shadow:0 8px 22px rgba(0,0,0,.25); padding:10px; width:224px; font-size:12px; }
+    #colorMenu[hidden] { display:none; }
+    #colorMenu .cm-title { font-weight:700; margin-bottom:6px; }
+    #colorMenu .cm-sw { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin-bottom:8px; }
+    #colorMenu .cm-sw button { height:26px; border-radius:5px; border:1px solid var(--line); cursor:pointer; padding:0; font-size:10px; color:var(--fg); }
+    #colorMenu .cm-sw button:hover { outline:2px solid var(--accent); }
+    #colorMenu .cm-scope { display:flex; flex-direction:column; gap:3px; border-top:1px solid var(--line); padding-top:7px; }
+    #colorMenu label { display:flex; gap:6px; align-items:center; cursor:pointer; }
+
+    td.c-m.updated {
+      animation: highlightUpdate 2s ease-out;
+    }
+
+    @keyframes highlightUpdate {
+      0% { background: #bbf7d0; outline: 2px solid #16a34a; }
+      100% { background: var(--filled); outline: none; }
+    }
+
+    td.c-x {
+      background: var(--surface);
+      text-align: center;
+    }
+
+    td.c-px {
+      vertical-align: middle;
+      text-align: center;
+      background: var(--surface);
+      padding: 6px 5px;
+    }
+
+    tr.phead td {
+      height: 26px;
+    }
+
+    tr.phead td.c-proj, tr.phead td.c-m {
+      background: var(--sumrow);
+    }
+
+    tr.sum td {
+      background: var(--sumrow);
+    }
+
+    tr.sum td.c-cat {
+      font-weight: 600;
+    }
+
+    tr.sum td.c-proj {
+      font-size: 12.5px;
+      padding-left: 10px;
+      color: var(--fg);
+      font-weight: 500;
+    }
+
+    tr.sum td.c-m {
+      background: var(--sumrow);
+      font-variant-numeric: tabular-nums;
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+
+    tr.sum td.z {
+      color: var(--muted);
+      opacity: 0.55;
+      font-weight: 400;
+    }
+
+    tbody.person tr:last-child td {
+      border-bottom: 2px solid var(--head);
+    }
+
+    tr.addrow td {
+      height: 34px;
+      background: var(--surface);
+    }
+
+    tr.addrow td.c-cat {
+      background: var(--cat);
+    }
+
+    /* 입력 필드 스타일 */
+    td input, td select {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      height: 100%;
+      min-height: 26px;
+      padding: 2px 7px;
+      border-radius: 0;
+    }
+
+    td.c-m input {
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      padding: 2px 2px;
+    }
+
+    td input:hover, td select:hover {
+      background: color-mix(in srgb, var(--accent) 9%, transparent);
+    }
+
+    td input:focus, td select:focus {
+      background: var(--surface);
+      box-shadow: inset 0 0 0 2px var(--accent);
+      outline: none;
+    }
+
+    td input.bad {
+      box-shadow: inset 0 0 0 2px var(--danger);
+    }
+
+    .in-name {
+      font-weight: 700;
+      text-align: center;
+      font-size: 13.5px;
+      margin-bottom: 2px;
+    }
+
+    .in-note {
+      font-size: 11px;
+      text-align: center;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .in-note::placeholder {
+      color: var(--muted);
+      opacity: 0.5;
+    }
+
+    td select {
+      text-align: center;
+      text-align-last: center;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      font-weight: 600;
+    }
+
+    td select[data-c^="B"] { color: var(--accent); }
+    td select[data-c="U"] { color: var(--ok); }
+    td select[data-c="E"] { color: var(--muted); }
+
+    /* 명시적 액션 버튼 스타일 */
+    .btn-add-proj {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      margin: 3px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-add-proj:hover {
+      background: var(--accent);
+      color: var(--accent-fg);
+    }
+
+    .btn-del-person {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      border: 1px solid color-mix(in srgb, var(--danger) 45%, var(--line));
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 8px 6px;
+      border-radius: 6px;
+      cursor: pointer;
+      width: 100%;
+      line-height: 1.25;
+      transition: all 0.15s ease;
+    }
+
+    .btn-del-person:hover {
+      background: var(--danger);
+      color: #ffffff;
+      border-color: var(--danger);
+    }
+
+    .x {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+      min-height: 26px;
+      font-size: 15px;
+      line-height: 1;
+      transition: color 0.12s, background 0.12s;
+    }
+
+    .x:hover {
+      color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .empty {
+      padding: 48px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    /* 데스크톱 가로 스크롤 시 좌측 열 고정 */
+    @media (min-width: 1000px) {
+      .st {
+        position: sticky;
+        z-index: 2;
+      }
+      thead th.st {
+        z-index: 4;
+      }
+      .l0 { left: 0; }
+      .l1 { left: 42px; }
+      .l2 { left: 154px; }
+      .l3 { left: 238px; }
+      .l4 { left: 310px; }
+      .l5 { left: 372px; box-shadow: 2px 0 4px rgba(0,0,0,0.06); }
+    }
+
+    /* 하단 팀 합계 섹션 */
+    h2 {
+      font-size: 16px;
+      margin: 28px 0 10px;
+      font-weight: 700;
+    }
+
+    .team {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      border-radius: 8px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .team table {
+      width: max-content;
+    }
+
+    .team th {
+      background: var(--head);
+      color: var(--head-fg);
+      position: static;
+      height: 28px;
+    }
+
+    .team th.lab {
+      width: 240px;
+      text-align: left;
+      padding-left: 12px;
+    }
+
+    .team td {
+      height: 28px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      background: var(--surface);
+    }
+
+    .team td.lab {
+      text-align: left;
+      padding-left: 12px;
+      background: var(--cat);
+      font-weight: 500;
+    }
+
+    .team td.pct {
+      background: var(--sumrow);
+    }
+
+    .team tr.tot td {
+      font-weight: 700;
+      background: var(--sub);
+    }
+
+    .team td.z {
+      color: var(--muted);
+      opacity: 0.55;
+    }
+
+    .team input {
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      background: var(--filled);
+      font-weight: 600;
+    }
+
+    .note {
+      color: var(--muted);
+      font-size: 12px;
+      max-width: 80ch;
+      margin-top: 6px;
+    }
+
+    .teamwrap {
+      display: grid;
+      gap: 4px;
+    }
+
+    /* 합계 탭 구분 / 수식·메모 표시 / 합계 화면 */
+    .tab-sep { width: 1px; background: var(--line); margin: 2px 6px; }
+    .tab-btn.rollup { border-style: dashed; }
+    td.fx, td.memo { position: relative; }
+    td.fx::after { content: ''; position: absolute; top: 0; right: 0; border-top: 6px solid var(--accent); border-left: 6px solid transparent; pointer-events: none; }
+    td.memo::after { content: ''; position: absolute; top: 0; right: 0; border-top: 7px solid var(--danger); border-left: 7px solid transparent; pointer-events: none; }
+    @media (min-width: 1000px) { td.st.memo, td.st.fx { position: sticky; } }
+    .hqgrid { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; margin-bottom: 14px; }
+    .hqgrid .team { margin-bottom: 0; max-width: 100%; }
+    .team.cmp { margin-bottom: 16px; }
+    .team.cmp th.mg { border-left: 2px solid var(--line); }
+    .team.cmp th.sub2 { background: var(--sub); color: var(--fg); font-size: 11.5px; width: 62px; }
+    .team.cmp td.sepl { border-left: 2px solid var(--line); }
+    .team.cmp th.lab { width: 190px; }
+    textarea.in-name { display: block; width: 100%; border: 0; background: transparent; resize: none; overflow: hidden; font-family: inherit; font-weight: 700; font-size: 13.5px; line-height: 1.45; text-align: center; padding: 2px 4px; color: inherit; border-radius: 0; }
+    textarea.in-name:hover { background: color-mix(in srgb, var(--accent) 9%, transparent); }
+    textarea.in-name:focus { background: var(--surface); box-shadow: inset 0 0 0 2px var(--accent); outline: none; }
+
+    /* ---------- 모달 다이얼로그 (엑셀 업로드 및 결과 확인) ---------- */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(2px);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop[hidden],
+    .modal-backdrop.hidden {
+      display: none !important;
+    }
+
+    .modal-card.wide { max-width: 980px; }
+    .pv-wrap { border:1px solid var(--line); border-radius:6px; max-height:52vh; overflow:auto; }
+    .pv-table { width:100%; border-collapse:collapse; font-size:12.5px; }
+    .pv-table th { position:sticky; top:0; background:var(--sub); text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); white-space:nowrap; z-index:1; }
+    .pv-table td { padding:5px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+    .pv-table td.num, .pv-table th.num { text-align:right; font-variant-numeric:tabular-nums; }
+    .pv-table tr.success td { background:rgba(46,125,50,0.05); }
+    .pv-table tr.newrow td { background:rgba(31,95,191,0.06); }
+    .pv-table tr.skip td { color:var(--muted); }
+    .pv-table tr.off td { opacity:.45; text-decoration:line-through; }
+    .pv-tag { display:inline-block; padding:1px 7px; border-radius:10px; font-size:11px; font-weight:700; white-space:nowrap; }
+    .pv-tag.success { background:var(--ok-soft); color:var(--ok); }
+    .pv-tag.newrow { background:var(--accent-soft); color:var(--accent); }
+    .pv-tag.skip { background:#fef3c7; color:#b45309; }
+    .pv-ctx { background:var(--accent-soft); border:1px solid var(--line); border-radius:6px; padding:8px 12px; margin-bottom:10px; font-size:12.5px; }
+    .pv-filter { display:flex; gap:6px; margin:0 0 8px; flex-wrap:wrap; }
+    .pv-filter button { border:1px solid var(--line); background:var(--surface); border-radius:14px; padding:3px 10px; font-size:12px; cursor:pointer; color:var(--fg); }
+    .pv-filter button.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+    .modal-card {
+      background: var(--surface);
+      color: var(--fg);
+      border-radius: 10px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+      border: 1px solid var(--line);
+      width: 100%;
+      max-width: 640px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: modalPop 0.18s ease-out;
+    }
+    @keyframes modalPop {
+      from { transform: scale(0.96); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--sub);
+    }
+    .modal-head h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .modal-close {
+      border: 0;
+      background: transparent;
+      font-size: 20px;
+      cursor: pointer;
+      color: var(--muted);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .modal-close:hover {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+    .modal-body {
+      padding: 18px;
+      overflow-y: auto;
+      font-size: 13px;
+    }
+    .modal-foot {
+      padding: 12px 18px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      background: var(--bg);
+    }
+    .upload-zone {
+      border: 2px dashed var(--line);
+      border-radius: 8px;
+      padding: 24px 16px;
+      text-align: center;
+      cursor: pointer;
+      background: var(--bg);
+      transition: all 0.15s ease;
+      margin-bottom: 16px;
+    }
+    .upload-zone:hover, .upload-zone.dragover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .upload-zone svg {
+      width: 38px;
+      height: 38px;
+      fill: var(--accent);
+      margin-bottom: 8px;
+    }
+    .form-group {
+      margin-bottom: 12px;
+    }
+    .form-group label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 5px;
+      font-size: 12.5px;
+    }
+    .form-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .form-control {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 6px 10px;
+      background: var(--surface);
+      color: var(--fg);
+      font-size: 13px;
+      width: 100%;
+    }
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      font-weight: 500;
+      user-select: none;
+    }
+    .checkbox-label input {
+      width: auto;
+      cursor: pointer;
+    }
+    .summary-badge-group {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .badge-ok { background: var(--ok-soft); color: var(--ok); border: 1px solid var(--ok); }
+    .badge-warn { background: #fef3c7; color: #b45309; border: 1px solid #f59e0b; }
+    .badge-info { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent); }
+    .log-list {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      max-height: 220px;
+      overflow-y: auto;
+      background: var(--surface);
+      font-size: 12px;
+    }
+    .log-item {
+      padding: 6px 10px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .log-item:last-child { border-bottom: 0; }
+    .log-item.success { background: rgba(46, 125, 50, 0.05); }
+    .log-item.skip { color: var(--muted); }
+    .log-item.newrow { background: rgba(31, 95, 191, 0.06); }
+    .log-main { font-weight: 600; }
+    .log-sub { color: var(--muted); font-size: 11.5px; }
+    .log-val { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--accent); }
+
+    /* 월 선택 버튼 그리드 */
+    .month-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .month-btn {
+      border: 1.5px solid var(--line);
+      background: var(--surface);
+      color: var(--muted);
+      border-radius: 6px;
+      padding: 7px 4px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.13s ease;
+      line-height: 1;
+    }
+    .month-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .month-btn.active {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border-color: var(--accent);
+      box-shadow: 0 2px 6px rgba(31,95,191,0.25);
+    }
+    .month-btn.auto-detected {
+      position: relative;
+    }
+    .month-btn.auto-detected::after {
+      content: '자동';
+      position: absolute;
+      top: -7px;
+      right: -4px;
+      background: var(--ok);
+      color: #fff;
+      font-size: 9px;
+      padding: 1px 4px;
+      border-radius: 4px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .hdr-actions { display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:flex-end; }
+    .save-chip { font-size:12px; color:var(--muted); white-space:nowrap; }
+    .save-chip.dirty { color:#b45309; font-weight:700; }
+    .hist-item { display:flex; align-items:center; gap:10px; padding:9px 4px; border-bottom:1px solid var(--line); }
+    .hist-item:last-child { border-bottom:0; }
+    .hist-main { flex:1; min-width:0; }
+    .hist-time { font-weight:700; font-variant-numeric:tabular-nums; }
+    .hist-sub { color:var(--muted); font-size:12px; overflow-wrap:anywhere; }
+    .hist-cur { background:var(--ok-soft); color:var(--ok); border:1px solid var(--ok); border-radius:10px; font-size:11px; padding:0 7px; margin-left:6px; font-weight:700; }
+    .hist-note { font-size:12px; color:var(--muted); background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:8px 10px; margin-bottom:10px; }
+    .btn.danger-soft { color:var(--danger); }
+    .month-hint {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1 id="pageTitle">ICT사업본부 / Professional Service팀</h1>
+    <div class="sub">2026년 월별 투입 실적 (M/M) · 팀 탭을 선택하여 각 팀별 인원 및 프로젝트를 관리할 수 있습니다</div>
+    <div class="sub tip-color" style="margin-top:4px;">🎨 <strong>색 지정 방법</strong>: 프로젝트 입력칸을 <strong>마우스 오른쪽 버튼</strong>으로 누르거나 <strong>Shift+F10</strong>을 누르면 색 선택창이 열립니다 · 월 머리줄의 ✓는 해당 월 확인(노란색) 표시</div>
+  </div>
+  <div class="hdr-actions">
+    <span class="save-chip" id="saveChip" role="status">저장 이력 없음</span>
+    <button class="btn primary" id="btnSave" type="button" title="현재 입력 내용을 저장하고 이력으로 남깁니다">💾 저장하기</button>
+    <button class="btn" id="btnHistory" type="button" title="저장 이력 보기 / 이전 시점으로 되돌리기">🕘 저장 이력</button>
+    <button class="btn" id="btnRename" type="button" title="본부명과 팀명(탭 이름)을 수정합니다 · 탭을 더블클릭해도 열립니다">✎ 팀명·본부명 수정</button>
+    <button class="btn" id="btnExportExcel" type="button" title="현재 화면의 전체 데이터를 엑셀(.xlsx)로 내려받기">⬇ 엑셀 다운로드</button>
+    <button class="btn excel" id="btnUploadExcel" type="button" title="엑셀 파일을 읽어 사람 및 프로젝트 매칭 후 공수 입력">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-2px">
+        <path d="M14 2H6C4.9 2 4 2.9 4 4V20C4 21.1 4.9 22 6 22H18C19.1 22 20 21.1 20 20V8L14 2M18 20H6V4H13V9H18V20M12.9 14.5L15.4 18H13.6L12 15.6L10.4 18H8.6L11.1 14.5L8.8 11.2H10.6L12 13.4L13.4 11.2H15.2L12.9 14.5Z"/>
+      </svg>
+      엑셀 업로드 (공수 반영)
+    </button>
+    <input type="file" id="fileExcelInput" accept=".xlsx, .xls, .csv" style="display:none">
+  </div>
+</header>
+
+<nav class="tabs" id="teamTabs" aria-label="팀 선택 탭"></nav>
+
+<div id="teamView">
+<div class="bar">
+  <button class="btn primary" id="addPerson" type="button">+ 인원 추가</button>
+  <input class="search" id="q" type="search" placeholder="이름 · 비고 · 프로젝트 검색" aria-label="이름 또는 프로젝트 검색">
+  <button class="btn" id="confirmExact" type="button" title="현재 팀에서 월 합계가 1.00인 칸을 한 번에 확인 처리(노란색)합니다">✓ 합계 1.00인 월 일괄 확인</button>
+  <button class="btn" id="goTeam" type="button">↓ 팀 합계로 이동</button>
+  <span class="status ok" id="teamHeadcountBadge" style="font-weight:600;">재직 0명 · 퇴사 0명</span>
+  <span class="grow"></span>
+  <span class="status ok" id="status" role="status">자동 저장 준비됨</span>
+  <button class="btn" id="reset" type="button">현재 팀 초기값으로 되돌리기</button>
+</div>
+
+<div class="legend">
+  <span><i style="background:var(--surface); box-shadow:inset 0 0 0 1px var(--line)"></i>입력만 함 (미확인)</span>
+  <span><i style="background:var(--filled)"></i>확인 완료 · 월 합계 1.00 — 💾 저장하면 ✓가 풀리고 흰색으로 돌아감 (수식 입력 가능 예: <code>0.5+0.2</code>)</span>
+  <span><i style="background:var(--danger-soft); box-shadow:inset 0 0 0 1px var(--danger)"></i>월 합계(B+U+E)가 1.00이 아님 — 월 머리줄의 ✓로 확인하면 흰색</span>
+  <span>🎨 입력칸 <strong>우클릭</strong>(또는 <strong>Shift+F10</strong>) → 색 선택창</span>
+  <span>구분: <strong>B1·B2·B3</strong> Billable / <strong>U</strong> Util / <strong>E</strong> 기타</span>
+  <span>단축키: <strong>Enter · ↑↓</strong> 같은 월의 위·아래 칸으로 이동</span>
+</div>
+
+<div class="scroller" id="scroller"><div class="empty">불러오는 중…</div></div>
+
+<h2 id="teamTop">Professional Service팀 합계</h2>
+<div class="teamwrap" id="team"></div>
+<p class="note">인원 수는 엑셀과 같이 월별로 직접 입력합니다. “팀장 제외” 표는 직위가 팀장인 인원 수와 실적을 뺀 값으로 자동 계산됩니다.</p>
+<datalist id="projlist"></datalist>
+</div>
+<div id="viewHQ" hidden></div>
+<div id="viewCmp" hidden></div>
+
+<div id="colorMenu" hidden role="dialog" aria-label="칸 색 지정">
+  <div class="cm-title">칸 색 지정</div>
+  <div class="cm-sw" id="cmSwatches"></div>
+  <div class="cm-scope">
+    <label><input type="radio" name="cmScope" value="cell" checked> 이 칸만</label>
+    <label><input type="radio" name="cmScope" value="row"> 이 프로젝트 행 (12개월)</label>
+    <label><input type="radio" name="cmScope" value="col"> 이 사람의 이 월 전체</label>
+  </div>
+</div>
+
+<!-- 팀명·본부명 수정 모달 -->
+<div id="modalNames" class="modal-backdrop" style="display:none;" hidden>
+  <div class="modal-card" style="max-width:480px;">
+    <div class="modal-head"><h3>✎ 팀명 · 본부명 수정</h3><button class="modal-close" id="btnNamesClose" type="button" title="닫기 (Esc)">&times;</button></div>
+    <div class="modal-body">
+      <div id="namesForm"></div>
+      <div style="border-top:1px solid var(--line); margin-top:12px; padding-top:12px;">
+        <label for="nm_new" style="display:block; font-weight:700; margin-bottom:4px;">＋ 새 팀 추가</label>
+        <div style="display:flex; gap:6px;">
+          <input id="nm_new" class="form-control" maxlength="40" placeholder="새 팀 이름 (예: Cloud Service팀)" style="flex:1">
+          <button class="btn primary" id="btnAddTeam" type="button">팀 추가</button>
+        </div>
+        <div style="font-size:12px; color:var(--muted); margin-top:6px;">빈 팀(인원 0명)으로 새 탭이 만들어지고, ICT사업본부·팀별 통계에 자동 합산됩니다. 인원은 새 탭의 [+ 인원 추가]로 넣으세요.</div>
+      </div>
+      <div style="font-size:12px; color:var(--muted); margin-top:8px;">탭 이름, 화면 제목, 본부 합계표, 엑셀 시트명에 반영됩니다. 이름을 지우면 기본 이름으로 돌아가고, [💾 저장하기]로 저장해야 다음에도 유지됩니다.</div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" id="btnNamesReset" type="button" style="margin-right:auto;">기본 이름으로</button>
+      <button class="btn" id="btnNamesCancel" type="button">취소</button>
+      <button class="btn primary" id="btnNamesOk" type="button">적용</button>
+    </div>
+  </div>
+</div>
+
+<!-- 저장 메모 모달 -->
+<div id="modalSave" class="modal-backdrop" style="display:none;" hidden>
+  <div class="modal-card" style="max-width:440px;">
+    <div class="modal-head"><h3>💾 저장하기</h3><button class="modal-close" id="btnSaveClose" type="button" title="닫기 (Esc)">&times;</button></div>
+    <div class="modal-body">
+      <label for="saveMemo" style="display:block; font-weight:600; margin-bottom:6px;">저장 메모 <span style="font-weight:400; color:var(--muted);">(선택)</span></label>
+      <input id="saveMemo" class="form-control" type="text" maxlength="80" placeholder="예) 8월 실적 반영, 신규 인원 추가" autocomplete="off">
+      <div style="font-size:12px; color:var(--muted); margin-top:8px;">저장 시점의 전체 팀 데이터가 이력으로 남고, 언제든 이 시점으로 되돌릴 수 있습니다.</div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" id="btnSaveCancel" type="button">취소</button>
+      <button class="btn primary" id="btnSaveOk" type="button">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 저장 이력 모달 -->
+<div id="modalHistory" class="modal-backdrop" style="display:none;" hidden>
+  <div class="modal-card">
+    <div class="modal-head"><h3>🕘 저장 이력 / 되돌리기</h3><button class="modal-close" id="btnHistClose" type="button" title="닫기 (Esc)">&times;</button></div>
+    <div class="modal-body">
+      <div class="hist-note" id="histNote"></div>
+      <div id="histList"></div>
+    </div>
+    <div class="modal-foot"><button class="btn" id="btnHistDone" type="button">닫기</button></div>
+  </div>
+</div>
+
+<!-- 엑셀 업로드 모달 다이얼로그 -->
+<div id="modalUpload" class="modal-backdrop" style="display:none;" hidden>
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="#107c41">
+          <path d="M14 2H6C4.9 2 4 2.9 4 4V20C4 21.1 4.9 22 6 22H18C19.1 22 20 21.1 20 20V8L14 2M18 20H6V4H13V9H18V20M12.9 14.5L15.4 18H13.6L12 15.6L10.4 18H8.6L11.1 14.5L8.8 11.2H10.6L12 13.4L13.4 11.2H15.2L12.9 14.5Z"/>
+        </svg>
+        엑셀 공수 데이터 업로드 및 매칭
+      </h3>
+      <button class="modal-close" id="btnCloseModal" type="button" title="닫기 (Esc)">&times;</button>
+    </div>
+    <div class="modal-body">
+      <!-- 1. 파일 선택 영역 -->
+      <div id="stepFileSelect">
+        <div class="upload-zone" id="dropZone">
+          <svg viewBox="0 0 24 24">
+            <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/>
+          </svg>
+          <div style="font-weight:600; font-size:14px; margin-bottom:8px;">엑셀 파일을 선택하거나 여기로 드래그하세요</div>
+          <div>
+            <button class="btn primary" id="btnSelectFile" type="button">📁 파일 선택하기</button>
+          </div>
+          <div style="color:var(--muted); font-size:12px; margin-top:8px;">지원 형식: .xlsx, .xls, .csv (PS팀 운영 프로젝트 리스트 등)</div>
+        </div>
+      </div>
+
+      <!-- 2. 파일 분석 및 옵션 설정 영역 -->
+      <div id="stepOptions" style="display:none;">
+        <div class="form-group" style="display:flex; justify-content:space-between; align-items:center; background:var(--accent-soft); padding:8px 12px; border-radius:6px; border:1px solid var(--line);">
+          <div>
+            <div style="font-size:11px; color:var(--muted);">선택된 파일</div>
+            <div id="uploadFileName" style="font-weight:700; color:var(--accent); font-size:13.5px;"></div>
+          </div>
+          <button class="btn" id="btnChangeFile" type="button" style="font-size:12px; padding:4px 8px;">다른 파일 선택</button>
+        </div>
+
+        <div class="form-row" style="margin-bottom:12px;">
+          <div class="form-group" style="flex:1;">
+            <label for="selSheet">시트 선택</label>
+            <select id="selSheet" class="form-control"></select>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom:16px;">
+          <label style="display:flex; align-items:center; justify-content:space-between;">
+            <span>📅 반영할 월 선택 <span style="font-weight:400; color:var(--muted);">(필수)</span></span>
+            <span class="month-hint" id="monthAutoHint"></span>
+          </label>
+          <div class="month-grid" id="monthGrid">
+            <button type="button" class="month-btn" data-m="1">1월</button>
+            <button type="button" class="month-btn" data-m="2">2월</button>
+            <button type="button" class="month-btn" data-m="3">3월</button>
+            <button type="button" class="month-btn" data-m="4">4월</button>
+            <button type="button" class="month-btn" data-m="5">5월</button>
+            <button type="button" class="month-btn" data-m="6">6월</button>
+            <button type="button" class="month-btn" data-m="7">7월</button>
+            <button type="button" class="month-btn" data-m="8">8월</button>
+            <button type="button" class="month-btn" data-m="9">9월</button>
+            <button type="button" class="month-btn" data-m="10">10월</button>
+            <button type="button" class="month-btn" data-m="11">11월</button>
+            <button type="button" class="month-btn" data-m="12">12월</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="selTargetTeam">👥 반영할 팀 선택 <span style="font-weight:400; color:var(--muted);">(필수)</span></label>
+          <select id="selTargetTeam" class="form-control"></select>
+        </div>
+
+        <div class="form-group" style="background:var(--bg); padding:10px 12px; border-radius:6px; border:1px solid var(--line);">
+          <label class="checkbox-label" style="margin-bottom:6px;">
+            <input type="checkbox" id="chkAutoAddProject" checked>
+            <span>인원에게 해당 프로젝트가 없으면 <strong>새 프로젝트 행 자동 추가</strong></span>
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="chkOverwrite" checked>
+            <span>기존에 공수 값이 있어도 엑셀 값으로 <strong>덮어쓰기</strong></span>
+          </label>
+        </div>
+
+        <div style="font-size:12px; color:var(--muted); line-height:1.5;">
+          💡 <strong>스마트 매칭 지원</strong>:
+          수행자 이름(공백 무시)과 프로젝트명을 자동으로 비교합니다. 프로젝트명에 붙은 <code>[운영]</code>, <code>[구축]</code> 등 접두사 유무나 공백 차이가 있어도 지능적으로 매칭됩니다.
+        </div>
+      </div>
+
+      <!-- 3. 로딩 결과 검토(미리보기) 화면: 입력하기 전까지 본 화면에 반영되지 않음 -->
+      <div id="stepResult" style="display:none;">
+        <div class="pv-ctx" id="pvContext"></div>
+        <div class="summary-badge-group">
+          <span class="badge badge-ok" id="badgeMatchCount">매칭 성공: 0건</span>
+          <span class="badge badge-info" id="badgeNewRowCount">새 행 추가: 0건</span>
+          <span class="badge badge-warn" id="badgeSkipCount">미반영/스킵: 0건</span>
+        </div>
+        <div class="pv-filter" id="pvFilter">
+          <button type="button" data-f="all" class="active">전체</button>
+          <button type="button" data-f="success">매칭</button>
+          <button type="button" data-f="newrow">새 행</button>
+          <button type="button" data-f="skip">스킵</button>
+        </div>
+        <div class="pv-wrap">
+          <table class="pv-table">
+            <thead><tr>
+              <th style="width:28px"><input type="checkbox" id="pvAll" checked aria-label="전체 선택"></th>
+              <th>상태</th><th>팀</th><th>이름</th><th>프로젝트</th><th>구분</th>
+              <th class="num">기존</th><th class="num">입력값</th><th>비고</th>
+            </tr></thead>
+            <tbody id="pvBody"></tbody>
+          </table>
+        </div>
+        <div style="font-size:12px; color:var(--muted); margin-top:8px;">
+          ⚠ 아직 본 화면에는 반영되지 않았습니다. 체크를 해제한 행은 제외되고, <strong>[입력하기]</strong>를 눌러야 반영됩니다.
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" id="btnBackOptions" type="button" style="display:none; margin-right:auto;">← 설정으로</button>
+      <button class="btn" id="btnCancelModal" type="button">닫기</button>
+      <button class="btn primary" id="btnPreviewExcel" type="button" disabled style="display:none;">미리보기 (로딩 결과 확인)</button>
+      <button class="btn excel" id="btnApplyExcel" type="button" disabled style="display:none;">입력하기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// 팀 목록 정의
+const TEAMS = [
+  { id: 'sum', kind: 'rollup', name: 'ICT사업본부', title: 'ICT사업본부' },
+  { id: 'cmp', kind: 'compare', name: '팀별', title: 'ICT사업본부 / 팀별' },
+  { id: 'ps', kind: 'team', name: 'Professional Service팀', title: 'ICT사업본부 / Professional Service팀' },
+  { id: 'dx', kind: 'team', name: 'DX Innovation팀', title: 'ICT사업본부 / DX Innovation팀' },
+  { id: 'nw', kind: 'team', name: 'Next Web팀', title: 'ICT사업본부 / Next Web팀' },
+  { id: 'ai', kind: 'team', name: 'AI Data팀', title: 'ICT사업본부 / AI Data팀', capExBillable: [0] },
+  { id: 'os', kind: 'team', name: 'Outsourcing Service팀', title: 'ICT사업본부 / Outsourcing Service팀' },
+  { id: 'hq', kind: 'team', name: 'ICT사업본부(류수정M)', title: 'ICT사업본부 / ICT사업본부(류수정M)' }
+];
+
+// 본부명·팀명 (사용자 수정 가능, 저장/이력에 함께 보관)
+const ORG = { hq: 'ICT사업본부', names: {}, custom: [] };   // custom: 사용자가 추가한 팀 [{id, name}]
+const TEAM_ORIG = TEAMS.map(t => ({ id: t.id, name: t.name }));
+const EMPTY_TEAM = () => ({ headcount: Array(12).fill(null), people: [] });
+// 사용자 추가 팀을 TEAMS 배열(탭·합계 계산 대상)과 동기화
+function syncCustomTeams() {
+  const ids = new Set((ORG.custom || []).map(c => c.id));
+  for (let i = TEAMS.length - 1; i >= 0; i--) if (TEAMS[i].custom && !ids.has(TEAMS[i].id)) { delete TEAM_STATES[TEAMS[i].id]; TEAMS.splice(i, 1); }
+  (ORG.custom || []).forEach(c => {
+    if (!TEAMS.some(t => t.id === c.id)) {
+      TEAMS.push({ id: c.id, kind: 'team', name: c.name, title: '', custom: true });
+      if (!TEAM_ORIG.some(x => x.id === c.id)) TEAM_ORIG.push({ id: c.id, name: c.name });
+    }
+    if (typeof TEAM_STATES !== 'undefined' && !TEAM_STATES[c.id]) TEAM_STATES[c.id] = normalize(EMPTY_TEAM());
+  });
+}
+const cmpOrder = () => ['dx', 'nw', 'ps', 'ai'].concat((ORG.custom || []).map(c => c.id)).filter(id => TEAMS.some(t => t.id === id));
+function applyOrg() {
+  syncCustomTeams();
+  TEAMS.forEach(t => {
+    const custom = ORG.names && ORG.names[t.id];
+    const orig = TEAM_ORIG.find(x => x.id === t.id), cu = (ORG.custom || []).find(c => c.id === t.id);
+    t.name = t.id === 'sum' ? ORG.hq : cu ? cu.name : (custom || (orig ? orig.name : t.name));
+    t.title = t.id === 'sum' ? ORG.hq : `${ORG.hq} / ${t.name}`;
+  });
+  document.title = `${ORG.hq} 실적관리`;
+}
+
+// 초기 데이터: 엑셀 각 팀 시트의 값 (m = 월별 실적, x = 셀에 수식이 있던 경우 원래 수식, memo = 시트 옆 메모)
+const TEAM_DEFAULTS = {"ps":{"people":[{"name":"박성혁","note":"","pos":"팀장","cat":"B1","rows":[{"cat":"U","proj":"[ESG본부] 제안/견적/컨설팅 기술지원(2026년)","m":[0.03,null,null,null,null,null,null,null,null,null,null,null]},{"cat":"U","proj":"[ICT본부] 제안/견적/컨설팅 기술지원(2026년)","m":[0.12,null,null,null,null,null,null,null,null,null,null,null]},{"cat":"E","proj":"[기타] 기타&개인교육 (2026년)","m":[0.02,null,null,null,null,null,null,null,null,null,null,null]},{"cat":"E","proj":"[기타] 사업 및 조직 관리(팀장/선임자용) (2026년)","m":[0.37,null,null,null,null,null,null,null,null,null,null,null]},{"cat":"E","proj":"[기타] 주간보고, 일반회의 & 행사 (2026년)","m":[0.18,null,null,null,null,null,null,null,null,null,null,null]},{"cat":"B3","proj":"휴가/병가 (2026년)","m":[0.05,0.06,null,null,null,null,null,null,null,null,null,null]}]},{"name":"김태근","note":"","pos":"위원","cat":"B2","rows":[{"cat":"B2","proj":"[운영] 2026년 SKI계열 홈페이지 운영 용역","m":[0.05,null,null,null,null,null,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] 2026년 Tworld 웹/앱 접근성 운영","m":[0.17,0.41,0.13,0.23,0.06,null,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] 26년_T멤버십 서비스 디지털 접근성 개선 기술지원 용역","m":[null,null,null,null,0.15,0.05,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] SKT 주요 B2C 서비스 접근성 개선 기술지원 용역","m":[null,null,0.25,0.23,0.08,null,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] 스포츠토토 체육진흥투표권 차세대 구축사업_웹접근성 진단 및 컨설팅","m":[null,null,0.29,0.14,0.11,null,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] SKON 26년 하반기 행복ICT 시스템 운영 13건","m":[null,null,null,null,null,null,0.93,0.95,0.93,0.93,null,null]},{"cat":"U","proj":"[ICT본부] 제안/견적/컨설팅 기술지원(2026년)","m":[0.55,0.44,0.23,0.27,0.57,0.9,null,null,null,null,null,null]},{"cat":"E","proj":"[기타] 기타&개인교육 (2026년)","m":[null,null,null,null,null,null,null,null,null,null,null,null]},{"cat":"E","proj":"[기타] 주간보고, 일반회의 & 행사 (2026년)","m":[0.12,0.09,0.02,0.05,null,null,null,null,null,null,null,null]},{"cat":"B3","proj":"휴가/병가 (2026년)","m":[0.12,0.06,0.1,0.09,0.03,0.05,0.07,0.05,0.07,0.07,null,null]}]},{"name":"오지협","note":"","pos":"매니저","cat":"B2","rows":[{"cat":"B2","proj":"[운영] SK D&D 홈페이지 운영(2026년)","m":[0.17,0.14,0.13,0.12,0.07,0.09,0.07,0.1,0.03,0.2,null,null]},{"cat":"B2","proj":"[운영] SK하이닉스 개인정보보호포털(HyPrivacy) 홈페이지 운영","m":[0.05,0.09,0.2,0.1,0.16,0.17,0.17,0.12,0.16,0.26,null,null]},{"cat":"B2","proj":"[운영] 행복나눔재단 SK LOOKIE 운영 (2025년)","m":[0.04,0.04,null,null,null,null,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] 행복나눔재단 Sunny 홈페이지 운영 (2025년)","m":[0.18,0.24,null,null,null,null,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] 행복나눔재단 세상파일 홈페이지 운영 (2025년)","m":[0.14,0.1,0.16,0.05,0.06,0.1,0.1,0.1,0.11,0.18,null,null]},{"cat":"B2","proj":"[운영] SKON 26년 하반기 행복ICT 시스템 운영 13건","m":[null,null,null,null,null,null,0.04,0.11,0.38,0.05,null,null]},{"cat":"U","proj":"[ICT본부] 제안/견적/컨설팅 기술지원(2026년)","m":[0.19,0.16,0.06,null,null,0.41,0.17,0.05,null,0.07,null,null]},{"cat":"E","proj":"[기타] 기타&개인교육 (2026년)","m":[null,0.04,0.29,0.6,0.52,0.17,0.28,0.4,0.02,0.1,null,null]},{"cat":"E","proj":"[기타] 주간보고, 일반회의 & 행사 (2026년)","m":[0.19,0.07,0.17,0.13,0.11,0.07,0.07,0.07,0.02,0.09,null,null]},{"cat":"B3","proj":"휴가/병가 (2026년)","m":[0.05,0.12,null,null,0.08,null,0.11,0.05,0.28,0.05,null,null]}]},{"name":"오찬","note":"","pos":"매니저","cat":"B1","rows":[{"cat":"B2","proj":"[운영] 2026년 함께누리몰 유지보수 및 운영 용역","m":[null,null,null,null,null,0.03,0.05,0.04,null,null,null,null]},{"cat":"B2","proj":"[운영] CSES 홈페이지 운영(2026년)","m":[0.11,0.07,0.06,0.08,0.08,0.04,0.08,0.06,0.04,0.08,null,null]},{"cat":"B2","proj":"[운영] SKHy 26년 IT인프라 통합유지보수 사업 운영(2026년)","m":[0.04,0.06,0.06,0.12,0.02,null,null,null,0.02,0.02,null,null]},{"cat":"B2","proj":"[운영] SK그룹 채용 플랫폼 운영(웹접근성 컨설팅)","m":[null,null,null,null,null,null,null,null,0.08,0.04,null,null]},{"cat":"B2","proj":"[운영] SK바이오팜 홈페이지 운영(2026년)","m":[0.16,0.2,0.14,0.13,0.19,0.21,0.19,0.14,0.13,0.11,null,null]},{"cat":"B2","proj":"[운영] SK에코플랜트머티리얼즈 홈페이지 운영(2026년)","m":[0.1,0.11,0.1,0.06,0.1,0.09,0.07,0.15,0.13,0.12,null,null]},{"cat":"B2","proj":"[운영] SK윤리경영 웹접근성 컨설팅","m":[0.02,null,null,null,null,null,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] SK하이닉스 새마을금고 추가 개발","m":[null,null,null,null,null,null,null,null,0.07,0.12,null,null]},{"cat":"B2","proj":"[운영] SK하이닉스 새마을금고 홈페이지 운영(2026년)","m":[0.05,0.12,0.08,0.12,0.1,0.08,0.24,0.28,0.2,0.18,null,null]},{"cat":"B2","proj":"[운영] SK하이닉스 새마을금고홈페이지 보안취약점검","m":[0.05,null,null,null,null,null,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] SK하이닉스 채용포탈 웹접근성 컨설팅(2026)","m":[null,null,null,null,null,0.07,0.04,0.04,0.01,null,null,null]},{"cat":"B2","proj":"[운영] SV Hub 홈페이지 운영(2026년)","m":[0.07,0.16,0.09,0.08,0.08,0.11,0.11,0.04,0.03,0.07,null,null]},{"cat":"B2","proj":"[운영] 애커튼파트너스 운영","m":[0.03,0.04,0.09,0.05,0.11,0.02,0.03,0.04,0.03,0.06,null,null]},{"cat":"B2","proj":"[운영] SKON 26년 하반기 행복ICT 시스템 운영 13건","m":[null,null,null,null,null,null,null,null,0.12,0.04,null,null]},{"cat":"U","proj":"[ICT본부] 제안/견적/컨설팅 기술지원(2026년)","m":[0.14,0.05,0.13,0.02,0.08,0.08,0.06,null,null,null,null,null]},{"cat":"E","proj":"[기타] 기타&개인교육 (2026년)","m":[null,0.02,0.05,0.09,0.02,0.02,null,0.01,null,0.02,null,null]},{"cat":"E","proj":"[기타] 주간보고, 일반회의 & 행사 (2026년)","m":[0.18,0.16,0.1,0.08,0.11,0.11,0.09,0.1,0.1,0.09,null,null]},{"cat":"B3","proj":"휴가/병가 (2026년)","m":[0.05,null,0.1,0.16,0.11,0.13,0.05,0.1,0.05,0.05,null,null]}]},{"name":"김보은","note":"","pos":"매니저","cat":"B2","rows":[{"cat":"B2","proj":"[운영] renewus 홈페이지 운영(2025년)","m":[0.1,0.09,0.12,0.09,0.09,0.09,0.11,0.04,0.1,0.08,null,null]},{"cat":"B2","proj":"[운영] SKBA 홈페이지 운영 (2026년)","m":[0.12,0.05,0.05,0.06,0.13,0.07,0.04,0.05,0.15,0.11,null,null]},{"cat":"B2","proj":"[운영] SK쉴더스 SK 알선결합 및 SGI보증보험 개발 유지보수","m":[0.15,0.12,0.12,0.12,0.13,0.1,0.06,0.13,0.08,0.05,null,null]},{"cat":"B2","proj":"[운영] SMC 홈페이지 운영","m":[0,0.01,0.01,0.01,0.01,0.04,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] 2026년 SKI계열 홈페이지 운영 용역","m":[null,null,null,null,null,null,0.02,0.03,0.03,0.06,null,null]},{"cat":"B2","proj":"[운영] 2026년 SK에코플랜트 계열 홈페이지 운영","m":[null,null,null,null,null,null,0.02,0.09,0.05,0.03,null,null]},{"cat":"B2","proj":"[운영] SKI계열 IT 서비스 운영 용역(2026)","m":[null,null,null,null,null,null,0.02,0.03,0.03,0.03,null,null]},{"cat":"B2","proj":"[운영] SKON 26년 하반기 행복ICT 시스템 운영 13건","m":[null,null,null,null,null,null,0.03,0.04,0.1,0.04,null,null]},{"cat":"U","proj":"[ESG본부] 제안/견적/컨설팅 기술지원(2026년)","m":[0.13,0.28,null,null,null,null,null,null,null,null,null,null]},{"cat":"U","proj":"[ICT본부] 제안/견적/컨설팅 기술지원(2026년)","m":[0.15,0.15,0.02,0.01,0.03,0.27,0.03,0.07,0.01,0,null,null]},{"cat":"U","proj":"서클리 사용자 및 관리자 추가개발","m":[null,null,0.09,null,null,null,null,null,null,0.07,null,null]},{"cat":"E","proj":"[기타] 기타&개인교육 (2026년)","m":[0.19,0.12,0.42,0.58,0.43,0.16,0.45,0.34,0.2,0.3,null,null]},{"cat":"E","proj":"[기타] 전사 AI코치 운영","m":[0.01,null,null,null,null,null,null,null,null,null,null,null]},{"cat":"E","proj":"[기타] 주간보고, 일반회의 & 행사 (2026년)","m":[0.07,0.07,0.09,0.09,0.09,0.07,0.07,0.08,0.08,0.06,null,null]},{"cat":"B3","proj":"휴가/병가 (2026년)","m":[0.1,0.12,0.07,0.05,0.08,0.2,0.14,0.1,0.18,0.17,null,null]}]},{"name":"허현주","note":"","pos":"매니저","cat":"B2","rows":[{"cat":"B2","proj":"[운영] SKI 그룹웨어 디자인 콘텐츠 지원(2025년)","m":[0.05,null,0.13,0.05,0.08,null,null,null,null,0.12,null,null]},{"cat":"B2","proj":"[운영] 2026년 함께누리몰 유지보수 및 운영 용역","m":[null,null,null,null,null,null,0.04,0.08,null,null,null,null]},{"cat":"B2","proj":"[운영] 26년_T멤버십 서비스 디지털 접근성 개선 기술지원 용역","m":[null,null,null,null,0.21,0.72,0.41,0.56,0.19,null,null,null]},{"cat":"B2","proj":"[운영] 2026년 SK에코플랜트 계열 홈페이지 운영","m":[null,null,null,0.05,null,null,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] SK에코플랜트머티리얼즈 홈페이지 운영(2026년)","m":[0.12,null,null,null,null,null,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] SKI계열 IT 서비스 운영 용역(2026)","m":[null,null,null,null,null,null,0.11,0.06,null,null,null,null]},{"cat":"B2","proj":"[운영] SKT 주요 B2C 서비스 접근성 개선 기술지원 용역","m":[null,null,null,null,null,null,null,null,0.1,0.37,null,null]},{"cat":"B2","proj":"[운영] [솔루션(로컬푸드)] 2026년 스마트로컬푸드 운영","m":[null,0.03,0.13,null,null,0.01,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] [솔루션(로컬푸드)] 경기도담뜰 로컬푸드 직매장 POS시스템 및 장비 도입/ 로컬푸드운영 (H/W, S/W계약)","m":[null,null,null,null,0.09,null,null,null,null,null,null,null]},{"cat":"U","proj":"[ESG본부] 제안/견적/컨설팅 기술지원(2026년)","m":[0.11,null,null,null,null,null,null,null,null,null,null,null]},{"cat":"U","proj":"[ICT본부] 제안/견적/컨설팅 기술지원(2026년)","m":[null,null,0.14,null,null,null,null,null,0.06,0.02,null,null]},{"cat":"U","proj":"재단 홈페이지 관리 (2026년)","m":[null,0.13,0.06,null,0.01,null,null,0.1,null,null,null,null]},{"cat":"E","proj":"[기타] 기타&개인교육 (2026년)","m":[0.61,0.63,0.48,0.75,0.5,0.16,0.25,0.12,0.49,0.31,null,null]},{"cat":"E","proj":"[기타] 주간보고, 일반회의 & 행사 (2026년)","m":[0.04,0.04,0.06,0.06,0.06,0.03,0.05,0.05,0.1,0.08,null,null]},{"cat":"B3","proj":"휴가/병가 (2026년)","m":[0.07,0.18,null,0.09,0.06,0.08,0.14,0.03,0.05,0.1,null,null]}]},{"name":"홍민제","note":"","pos":"매니저","cat":"B1","rows":[{"cat":"B1","proj":"[구축] SK에코플랜트 뉴스룸 사이트 구축","m":[0.03,null,null,null,null,null,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] SK하이닉스 새마을금고 홈페이지 운영(2026년)","m":[null,0.04,null,0.12,0.07,null,null,0.01,0.13,0.02,null,null]},{"cat":"B2","proj":"[운영] 2026년 SK에코플랜트 계열 홈페이지 운영","m":[null,0.14,null,0.56,0.02,null,0.04,0.53,0.26,null,null,null]},{"cat":"U","proj":"[ESG본부] 제안/견적/컨설팅 기술지원(2026년)","m":[0.11,null,null,null,null,null,null,null,null,0.03,null,null]},{"cat":"U","proj":"[ICT본부] 제안/견적/컨설팅 기술지원(2026년)","m":[null,null,null,null,null,0.18,null,0.03,null,null,null,null]},{"cat":"E","proj":"[기타] 기타&개인교육 (2026년)","m":[0.01,0.22,0.21,0.07,0.57,0.69,0.86,0.4,0.56,0.88,null,null]},{"cat":"E","proj":"[기타] 전사 AI코치 운영","m":[0.67,0.44,0.72,0.13,0.18,0.06,null,null,null,null,null,null]},{"cat":"E","proj":"[기타] 주간보고, 일반회의 & 행사 (2026년)","m":[0.01,0.04,0.03,0.04,0.03,0.02,0.03,0.03,0.02,0.02,null,null]},{"cat":"B3","proj":"휴가/병가 (2026년)","m":[0.17,0.06,0.05,0.09,0.14,0.05,0.07,null,0.03,0.05,null,null]}]},{"name":"김미래","note":"","pos":"매니저","cat":"B2","rows":[{"cat":"B2","proj":"[운영] 2026년 함께누리몰 유지보수 및 운영 용역","m":[null,0.16,0.24,0.31,0.44,0.19,0.11,0.14,0.14,0.38,null,null]},{"cat":"B2","proj":"[운영] CSES 홈페이지 운영(2026년)","m":[0.16,null,0.02,0.03,null,null,0.02,null,null,0.03,null,null]},{"cat":"B2","proj":"[운영] renewus 홈페이지 운영(2025년)","m":[0.04,null,null,0.02,null,null,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] 애커튼파트너스 운영","m":[null,null,null,0.11,null,null,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] SKBA 홈페이지 운영 (2026년)","m":[null,null,null,null,null,null,null,null,0.01,null,null,null]},{"cat":"B2","proj":"[운영] SK바이오팜 홈페이지 운영(2026년)","m":[0.05,null,null,null,null,null,0.14,0.03,0.01,null,null,null]},{"cat":"B2","proj":"[운영] SK에코플랜트머티리얼즈 홈페이지 운영(2026년)","m":[0.27,0.19,0.02,null,null,null,0.02,null,null,null,null,null]},{"cat":"B2","proj":"[운영] 행복나눔재단 Sunny 홈페이지 운영 (2025년)","m":[null,0.02,null,null,null,null,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] 행복나눔재단 세상파일 홈페이지 운영 (2025년)","m":[0.08,0.04,null,0.01,null,null,null,null,0.01,null,null,null]},{"cat":"B2","proj":"[운영] 2026년 SK에코플랜트 계열 홈페이지 운영","m":[0.03,0.01,0.02,0.27,null,null,null,null,null,null,null,null]},{"cat":"U","proj":"[ICT본부] 제안/견적/컨설팅 기술지원(2026년)","m":[null,null,null,null,null,null,null,null,null,null,null,null]},{"cat":"E","proj":"[기타] 기타&개인교육 (2026년)","m":[0.23,0.47,0.54,0.22,0.45,0.59,0.55,0.75,0.75,0.37,null,null]},{"cat":"E","proj":"[기타] 전사 AI코치 운영","m":[0.01,0.01,0.04,0.01,0.01,0.01,0.02,null,null,null,null,null]},{"cat":"E","proj":"[기타] 주간보고, 일반회의 & 행사 (2026년)","m":[0.02,0.01,0.03,0.03,0.02,0.01,null,0.03,0.03,0.02,null,null]},{"cat":"B3","proj":"휴가/병가 (2026년)","m":[0.12,0.09,0.1,null,0.08,0.15,0.14,0.05,0.05,0.2,null,null]}]},{"name":"김태섭","note":"","pos":"매니저","cat":"B1","rows":[{"cat":"B1","proj":"[구축] SK에코플랜트 뉴스룸 사이트 구축","m":[0.14,0.21,0.08,null,null,null,null,null,null,null,null,null]},{"cat":"B1","proj":"[구축] 2026년 SK온 O-PMS 운영 추가개발","m":[null,null,null,null,null,null,null,null,null,0.75,null,null]},{"cat":"B2","proj":"[운영] 2026년 함께누리몰 유지보수 및 운영 용역","m":[0.18,0.17,0.24,0.39,0.35,0.38,0.14,0.11,0.01,null,null,null]},{"cat":"B2","proj":"[운영] 26년 클릭ISO 시스템 운영","m":[0.23,0.1,0.04,0.07,null,null,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] SKBA 홈페이지 운영 (2026년)","m":[0,null,null,null,null,null,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] SK쉴더스 SK 알선결합 및 SGI보증보험 개발 유지보수","m":[0.01,null,null,null,null,null,null,0.01,null,null,null,null]},{"cat":"B2","proj":"[운영] SK하이닉스 새마을금고 홈페이지 운영(2026년)","m":[0.01,0.03,0.07,0.04,0.08,0.14,0.03,null,null,null,null,null]},{"cat":"B2","proj":"[운영] 2026년 SKI계열 홈페이지 운영 용역","m":[null,null,null,0.02,0.2,0.12,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] SK주식회사 2026년 인쇄서비스 운영","m":[0.02,0.1,0.03,0.08,0.05,0.04,0.01,null,null,null,null,null]},{"cat":"B2","proj":"[운영] SKON 26년 하반기 행복ICT 시스템 운영 13건","m":[null,null,null,null,null,null,0.68,0.78,0.91,null,null,null]},{"cat":"U","proj":"[ESG본부] 제안/견적/컨설팅 기술지원(2026년)","m":[null,null,null,0.03,null,null,null,null,null,null,null,null]},{"cat":"U","proj":"[ICT본부] 제안/견적/컨설팅 기술지원(2026년)","m":[0.13,0.01,0.12,0.02,null,0.03,null,null,null,null,null,null]},{"cat":"E","proj":"[기타] 기타&개인교육 (2026년)","m":[0.05,0.09,0.17,0.16,0.12,null,0.02,null,null,null,null,null]},{"cat":"E","proj":"[기타] 사업 및 조직 관리(팀장/선임자용) (2026년)","m":[0.04,0.09,0.07,0.04,0.05,0.21,null,null,null,null,null,null]},{"cat":"E","proj":"[기타] 주간보고, 일반회의 & 행사 (2026년)","m":[0.07,0.12,0.09,0.06,0.07,0.08,0.03,0.02,0.03,0.02,null,null]},{"cat":"B3","proj":"휴가/병가 (2026년)","m":[0.12,0.06,0.12,0.09,0.08,null,0.09,0.08,0.05,0.23,null,null]}]},{"name":"최동영","note":"","pos":"사원","cat":"B1","rows":[{"cat":"B2","proj":"[운영] CSES 홈페이지 운영(2026년)","m":[0.03,0.02,0.1,0.11,0.08,0.03,0.09,0.05,0.04,0.04,null,null]},{"cat":"B2","proj":"[운영] renewus 홈페이지 운영(2025년)","m":[0.03,0.03,0.04,0.07,0.05,0.08,0.05,0.03,0.04,0.04,null,null]},{"cat":"B2","proj":"[운영] SK D&D 홈페이지 운영(2026년)","m":[0.12,0.17,0.16,0.16,0.05,0.14,0.1,0.18,0.09,0.21,null,null]},{"cat":"B2","proj":"[운영] SKBA 홈페이지 운영 (2026년)","m":[0.02,0.02,0.03,0.03,0.06,0.06,0.03,0.03,0.05,0.05,null,null]},{"cat":"B2","proj":"[운영] SK바이오팜 홈페이지 운영(2026년)","m":[0.03,0.07,0.24,0.12,0.15,0.18,0.11,0.13,0.2,0.07,null,null]},{"cat":"B2","proj":"[운영] SK에코플랜트머티리얼즈 홈페이지 운영(2026년)","m":[0.08,0.06,0.07,0.05,0.09,0.08,0.05,0.09,0.07,0.05,null,null]},{"cat":"B2","proj":"[운영] SMC 홈페이지 운영","m":[null,null,0.01,null,null,null,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] SK하이닉스 새마을금고 추가 개발","m":[null,null,null,null,null,null,null,null,null,0.17,null,null]},{"cat":"B2","proj":"[운영] SK하이닉스 새마을금고 홈페이지 운영(2026년)","m":[null,null,null,null,null,null,0.16,0.08,0.14,0.2,null,null]},{"cat":"B2","proj":"[운영] SV Hub 홈페이지 운영(2026년)","m":[0.1,0.15,0.01,0.05,0.07,0.14,0.13,0.03,0.01,0.04,null,null]},{"cat":"B2","proj":"[운영] 애커튼파트너스 운영","m":[null,null,0.01,null,0.04,null,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] 행복나눔재단 SK LOOKIE 운영 (2025년)","m":[0.05,0.04,0.01,null,null,null,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] 행복나눔재단 Sunny 홈페이지 운영 (2025년)","m":[0.07,0.11,0.03,null,null,null,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] 행복나눔재단 세상파일 홈페이지 운영 (2025년)","m":[0.15,0.1,0.1,0.05,0.05,0.13,0.16,0.08,0.17,0.06,null,null]},{"cat":"U","proj":"[ICT본부] 제안/견적/컨설팅 기술지원(2026년)","m":[0.11,0.01,null,0.02,null,0.01,null,null,null,0.01,null,null]},{"cat":"U","proj":"재단 홈페이지 관리 (2026년)","m":[0.03,0.03,0.1,0.03,0.04,0.08,0.03,0.06,0.09,null,null,null]},{"cat":"E","proj":"[기타] 기타&개인교육 (2026년)","m":[0.09,null,0.07,0.19,0.02,0.02,0.02,0.13,0.03,0.03,null,null]},{"cat":"E","proj":"[기타] 주간보고, 일반회의 & 행사 (2026년)","m":[0.07,0.03,0.03,0.03,0.03,0.04,0.01,0.01,0.02,0.03,null,null]},{"cat":"B3","proj":"휴가/병가 (2026년)","m":[0.02,0.18,0.02,0.09,0.28,0.03,0.07,0.1,0.05,null,null,null]}]},{"name":"이현준","note":"","pos":"매니저","cat":"B2","rows":[{"cat":"B1","proj":"[구축] SK 하이스텍 주재원 시스템 구축","m":[null,null,null,null,null,null,null,null,0.01,0.03,null,null]},{"cat":"B2","proj":"[운영] 2026년 함께누리몰 유지보수 및 운영 용역","m":[null,null,null,0.25,0.09,0.13,0.18,0.19,0.16,0.25,null,null]},{"cat":"B2","proj":"[운영] 애커튼파트너스 운영","m":[null,null,0.01,null,0.04,null,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] CSES 홈페이지 운영(2026년)","m":[null,null,null,0.01,0.02,0.01,0.05,null,0.06,0.14,null,null]},{"cat":"B2","proj":"[운영] SKHy 25년 IT인프라 통합유지보수 사업 운영(2025년)","m":[null,null,null,0.04,null,null,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] SK그룹 채용 플랫폼 운영(웹접근성 컨설팅)","m":[null,null,null,null,null,null,null,null,0.23,0.01,null,null]},{"cat":"B2","proj":"[운영] SK바이오팜 홈페이지 운영(2026년)","m":[null,null,null,null,0.23,0.12,0.09,0.12,0.03,0.01,null,null]},{"cat":"B2","proj":"[운영] SK하이닉스 채용포탈 웹접근성 컨설팅(2026)","m":[null,null,null,null,null,0.31,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] SK에코플랜트머티리얼즈 홈페이지 운영(2026년)","m":[null,null,null,0.02,0.01,null,0.01,0.01,0.01,null,null,null]},{"cat":"B2","proj":"[운영] SK하이닉스 채용포탈 웹접근성 컨설팅(2026)","m":[null,null,null,null,null,null,0.14,0.06,null,null,null,null]},{"cat":"B2","proj":"[운영] SV Hub 홈페이지 운영(2026년)","m":[null,null,null,null,null,null,0.02,null,null,null,null,null]},{"cat":"B2","proj":"[운영] 행복나눔재단 SK LOOKIE 운영 (2025년)","m":[0.01,null,null,null,null,null,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] 행복나눔재단 Sunny 홈페이지 운영 (2025년)","m":[0.01,0.09,null,null,null,null,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] 행복나눔재단 세상파일 홈페이지 운영 (2025년)","m":[0.33,0.09,0.12,0.03,0.01,0.02,0.03,0.08,0.04,null,null,null]},{"cat":"B2","proj":"[운영] 2026년 SKI계열 홈페이지 운영 용역","m":[null,0.14,0.13,0.11,0.17,0.05,null,null,null,0.23,null,null]},{"cat":"B2","proj":"[운영] 2026년 SK에코플랜트 계열 홈페이지 운영","m":[0.14,0.01,0.01,0.1,0.06,null,null,0.01,null,0.01,null,null]},{"cat":"U","proj":"[ESG본부] 제안/견적/컨설팅 기술지원(2026년)","m":[null,0.01,0.1,0.09,null,null,null,null,null,null,null,null]},{"cat":"U","proj":"[ICT본부] 제안/견적/컨설팅 기술지원(2026년)","m":[0.01,null,0.04,null,null,null,null,null,null,null,null,null]},{"cat":"U","proj":"재단 홈페이지 관리 (2026년)","m":[null,0.04,0.03,null,null,null,null,0.04,0.04,null,null,null]},{"cat":"E","proj":"[기타] 기타&개인교육 (2026년)","m":[0.35,0.41,0.37,0.24,0.15,0.23,0.32,0.3,0.29,0.06,null,null]},{"cat":"E","proj":"[기타] 주간보고, 일반회의 & 행사 (2026년)","m":[0.12,0.1,0.13,0.09,0.08,0.08,0.11,0.14,0.10,0.11,null,null]},{"cat":"B3","proj":"휴가/병가 (2026년)","m":[0.05,0.12,0.07,0.02,0.14,0.05,0.05,0.05,0.03,0.15,null,null]}]},{"name":"장지영","note":"","pos":"매니저","cat":"B1","rows":[{"cat":"B1","proj":"[구축] SK에코플랜트 뉴스룸 사이트 구축","m":[0.06,0.04,null,null,null,null,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] renewus 홈페이지 운영(2025년)","m":[0.02,null,null,0.04,0.02,0.01,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] SKBA 홈페이지 운영 (2026년)","m":[null,null,null,null,null,0.01,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] SK D&D 홈페이지 운영(2026년)","m":[0.01,null,0.01,0.02,null,null,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] SK하이닉스 새마을금고 홈페이지 운영(2026년)","m":[0.01,null,0.01,0.01,0.03,0.02,0.18,0.39,0.01,0.08,null,null]},{"cat":"B2","proj":"[운영] SV Hub 홈페이지 운영(2026년)","m":[null,0.04,null,null,null,null,null,null,null,0.01,null,null]},{"cat":"B2","proj":"[운영] 2026년 SK에코플랜트 계열 홈페이지 운영","m":[0.78,0.71,0.3,0.47,0.68,0.18,0.01,0.23,0.78,0.55,null,null]},{"cat":"B2","proj":"[운영] SK에코플랜트 DEFINE 운영(2025년)","m":[0.01,null,null,null,null,null,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] SK에코플랜트 홈페이지 운영 (2025년)","m":[0.02,null,null,null,null,null,null,null,null,null,null,null]},{"cat":"U","proj":"[ICT본부] 제안/견적/컨설팅 기술지원(2026년)","m":[null,0.03,null,null,null,null,null,null,null,null,null,null]},{"cat":"E","proj":"[기타] 기타&개인교육 (2026년)","m":[null,0.04,0.47,0.27,0.19,0.56,0.73,0.18,0.07,0.25,null,null]},{"cat":"E","proj":"[기타] 주간보고, 일반회의 & 행사 (2026년)","m":[0.1,0.08,0.09,0.09,0.08,0.13,0.08,0.1,0.09,0.06,null,null]},{"cat":"B3","proj":"휴가/병가 (2026년)","m":[null,0.06,0.12,0.11,null,0.1,null,0.1,0.05,0.05,null,null]}]},{"name":"유준호","note":"","pos":"사원","cat":"B2","rows":[{"cat":"B2","proj":"[운영] 2026년 함께누리몰 유지보수 및 운영 용역","m":[0.02,null,null,null,null,null,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] CSES 홈페이지 운영(2026년)","m":[0.06,null,null,null,null,null,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] SKHy 25년 IT인프라 통합유지보수 사업 운영(2025년)","m":[0.02,0.15,0.18,0.09,null,null,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] SK바이오팜 홈페이지 운영(2026년)","m":[0.08,0.04,0.02,0.01,null,null,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] SK에코플랜트머티리얼즈 홈페이지 운영(2026년)","m":[0.02,0.08,0.2,0.07,null,null,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] SK윤리경영 웹접근성 컨설팅","m":[0.02,null,null,null,null,null,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] 2026년 SKI계열 홈페이지 운영 용역","m":[0.26,0.22,0.22,0.11,null,null,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] 2026년 SK에코플랜트 계열 홈페이지 운영","m":[0.07,0.1,0.05,0.05,null,null,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] 2026년 Tworld 웹/앱 접근성 운영","m":[null,null,null,0.18,0.94,0.95,0.89,0.95,0.88,0.85,null,null]},{"cat":"U","proj":"[ICT본부] 제안/견적/컨설팅 기술지원(2026년)","m":[null,null,0.02,null,null,null,null,null,null,null,null,null]},{"cat":"E","proj":"[기타] 기타&개인교육 (2026년)","m":[0.23,0.13,0.13,0.32,null,null,null,null,null,null,null,null]},{"cat":"E","proj":"[기타] 주간보고, 일반회의 & 행사 (2026년)","m":[0.13,0.15,0.13,0.14,null,null,null,null,null,null,null,null]},{"cat":"B3","proj":"휴가/병가 (2026년)","m":[0.1,0.06,0.05,0.02,0.06,0.05,0.11,0.05,0.12,0.15,null,null]}]},{"name":"김희철","note":"(운영2)\n(2026-03-31 퇴사)","pos":"위원","cat":"B1","rows":[{"cat":"B2","proj":"[운영] 2026년 SKI계열 홈페이지 운영 용역","m":[0.36,0.5,0.5,null,null,null,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] 2026년 SK에코플랜트 계열 홈페이지 운영","m":[0.48,0.5,0.5,null,null,null,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] SKI계열 IT 서비스 운영 용역","m":[0.17,null,null,null,null,null,null,null,null,null,null,null]},{"cat":"B3","proj":"휴가/병가 (2026년)","m":[null,null,null,null,null,null,null,null,null,null,null,null]}]},{"name":"김창균","note":"(운영2)\n(2026-04월\n팀 변경)","pos":"위원","cat":"B2","rows":[{"cat":"B2","proj":"[운영] 2026년 SKI계열 홈페이지 운영 용역","m":[null,null,null,0.5,0.5,0.5,0.5,0.5,0.48,0.5,null,null]},{"cat":"B2","proj":"[운영] 2026년 SK에코플랜트 계열 홈페이지 운영","m":[null,null,null,0.5,0.5,0.5,0.5,0.5,0.47,0.5,null,null]},{"cat":"B3","proj":"휴가/병가 (2026년)","m":[null,null,null,null,null,null,null,null,0.05,null,null,null]}]},{"name":"강희경","note":"(운영2)","pos":"매니저","cat":"B1","rows":[{"cat":"B2","proj":"[운영] SKI 3개 프로젝트 합산","m":[null,null,null,null,null,null,null,0.12,0.2,0.2,null,null]},{"cat":"B2","proj":"[운영] SKI계열 IT 서비스 운영 용역","m":[0.95,1,0.95,1,1,1,1,0.73,0.75,0.7,null,null]},{"cat":"B3","proj":"휴가/병가 (2026년)","m":[0.05,null,0.05,null,null,null,null,0.15,0.05,0.1,null,null]}]},{"name":"김정훈","note":"(운영2)\n(2026-03-13 휴직)","pos":"매니저","cat":"B1","rows":[{"cat":"B2","proj":"[운영] 2026년 SKI계열 홈페이지 운영 용역","m":[1,1,0.6766666666666666,null,null,null,null,null,null,null,null,null],"x":{"2":"=0.29*(21/9)"}},{"cat":"B3","proj":"휴가/병가 (2026년)","m":[null,null,0.3266666666666667,null,null,null,null,null,null,null,null,null],"x":{"2":"=0.14*(21/9)"}}]},{"name":"전형준","note":"(운영2)","pos":"매니저","cat":"B1","rows":[{"cat":"B2","proj":"[운영] CSES 홈페이지 운영(2026년)","m":[0.03,null,null,null,null,null,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] renewus 홈페이지 운영(2025년)","m":[0.03,null,null,null,null,null,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] SKBA 홈페이지 운영 (2026년)","m":[0.03,null,null,null,null,null,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] SK바이오팜 홈페이지 운영(2026년)","m":[0.03,null,null,null,null,null,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] SK하이닉스 새마을금고 홈페이지 운영(2026년)","m":[0.03,null,null,null,null,null,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] SK하이닉스 새마을금고홈페이지 보안취약점검","m":[0.08,null,null,null,null,null,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] SK주식회사 2026년 인쇄서비스 운영","m":[0.03,null,null,null,null,null,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] 2026년 SKI계열 홈페이지 운영 용역","m":[0.24,1,1,1,1,0.95,0.95,0.95,1,1,null,null]},{"cat":"U","proj":"[ICT본부] 제안/견적/컨설팅 기술지원(2026년)","m":[0.23,null,null,null,null,null,null,null,null,null,null,null]},{"cat":"U","proj":"[Util] 전사 시스템/네트웍 관리(2026년)","m":[0.23,null,null,null,null,null,null,null,null,null,null,null]},{"cat":"E","proj":"[기타] 주간보고, 일반회의 & 행사 (2026년)","m":[0.05,null,null,null,null,null,null,null,null,null,null,null]},{"cat":"B3","proj":"휴가/병가 (2026년)","m":[null,null,null,null,null,0.05,0.05,0.05,null,null,null,null]}]},{"name":"김규원","note":"(운영2)","pos":"매니저","cat":"B1","rows":[{"cat":"B2","proj":"[운영] 2026년 SK에코플랜트 계열 홈페이지 운영","m":[1,1,1,1,1,1,1,0.75,0.7,0.92,null,null]},{"cat":"B3","proj":"휴가/병가 (2026년)","m":[null,null,null,null,null,null,null,0.25,0.1,0.08,null,null]}]},{"name":"엄운용","note":"(운영2)","pos":"매니저","cat":"B1","rows":[{"cat":"B2","proj":"[운영] 2026년 Tworld 웹/앱 접근성 운영","m":[1,1,0.76,0.86,1,0.97,0.86,0.88,0.92,1,null,null]},{"cat":"B2","proj":"[운영] SKT 주요 B2C 서비스 접근성 개선 기술지원 용역","m":[null,null,0.19,0.14,null,null,null,null,null,null,null,null]},{"cat":"U","proj":"[ICT본부] 제안/견적/컨설팅 기술지원(2026년)","m":[null,null,0.05,null,null,null,null,null,null,null,null,null]},{"cat":"B3","proj":"휴가/병가 (2026년)","m":[null,null,null,null,null,0.03,0.14,0.12,0.08,null,null,null]}]},{"name":"김동현","note":"(운영2)\n(2026-04-00\n퇴사)","pos":"매니저","cat":"B1","rows":[{"cat":"B2","proj":"[운영] 2026년 Tworld 웹/앱 접근성 운영","m":[0.57,0.35,0.33,null,null,null,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] 한국장애인고용공단(일산) 시각장애인 특성화 교육","m":[0.43,0.47,0.52,null,null,null,null,null,null,null,null,null]},{"cat":"U","proj":"[ICT본부] 제안/견적/컨설팅 기술지원(2026년)","m":[null,0.18,0.14,null,null,null,null,null,null,null,null,null]}]},{"name":"온나리","note":"(운영2)","pos":"매니저","cat":"B1","rows":[{"cat":"B2","proj":"[운영] 2026년_ICT운영141","m":[1,1,1,1,0.94,1,0.98,1,0.98,0.98,null,null]},{"cat":"B3","proj":"휴가/병가 (2026년)","m":[null,null,null,null,0.06,null,0.02,null,0.02,0.02,null,null]}]},{"name":"이하나","note":"(운영2)","pos":"매니저","cat":"B1","rows":[{"cat":"B2","proj":"[운영] 2026년 Tworld 웹/앱 접근성 운영","m":[0.82,0.72,0.81,1,0.94,1,0.86,1,1,0.95,null,null]},{"cat":"B2","proj":"[운영] 스포츠토토 체육진흥투표권 차세대 구축사업_웹접근성 진단 및 컨설팅","m":[null,0.16,0.19,null,null,null,null,null,null,0.05,null,null]},{"cat":"B3","proj":"휴가/병가 (2026년)","m":[0.18,0.12,null,null,0.06,null,0.14,null,null,null,null,null]}]},{"name":"이경진","note":"(운영2)","pos":"위원","cat":"B1","rows":[{"cat":"B2","proj":"[운영] SKON 26년 하반기 행복ICT 시스템 운영 13건","m":[null,null,null,null,null,null,0.95,1,1,0.98,null,null]},{"cat":"B3","proj":"휴가/병가 (2026년)","m":[null,null,null,null,null,null,0.05,null,null,0.02,null,null]}]}],"headcount":[22,22,22,20,20,20,21,21,21,21,21,21]},"dx":{"people":[{"name":"최원철","note":"","pos":"팀장","cat":"B1","rows":[{"cat":"U","proj":"[ICT본부] 제안/견적/컨설팅 기술지원(2026년)","m":[null,null,0.12,null,null,null,null,null,null,null,null,null]},{"cat":"E","proj":"[기타] 사업 및 조직 관리(팀장/선임자용) (2026년)","m":[null,null,null,null,null,null,null,null,null,null,null,null]},{"cat":"E","proj":"[기타] 주간보고, 일반회의 & 행사 (2026년)","m":[null,null,null,null,null,null,null,null,null,null,null,null]},{"cat":"B3","proj":"휴가/병가 (2026년)","m":[null,null,null,null,null,null,null,null,null,null,null,null]}]},{"name":"임상혁","note":"","pos":"위원","cat":"B1","rows":[{"cat":"B1","proj":"[구축] SK 하이스텍 주재원 시스템 개발","m":[null,null,null,0.31,0.76,0.58,0.46,0.48,0.6,0.29,null,null]},{"cat":"B1","proj":"[구축] SK하이스텍 전자입찰/전자계약 PKI솔루션 교체","m":[null,null,null,null,null,null,null,null,null,0.03,null,null]},{"cat":"B2","proj":"[운영] 2026년 전산 유지보수 계약(SK하이이엔지 전자입찰 솔루션 유지보수)-라이선스","m":[null,null,0.01,null,null,null,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] 하이홈 시스템 운영(2026)","m":[null,null,null,null,null,0.06,0.22,0.09,0.2,0.1,null,null]},{"cat":"U","proj":"[ICT본부] 제안/견적/컨설팅 기술지원(2026년)","m":[0.68,0.65,0.74,0.37,null,null,null,null,null,0.05,null,null]},{"cat":"E","proj":"[기타] 기타&개인교육 (2026년)","m":[0.06,null,null,null,0.03,0.11,null,null,null,0.42,null,null]},{"cat":"E","proj":"[기타] 사업 및 조직 관리(팀장/선임자용) (2026년)","m":[0.03,null,null,null,null,null,null,null,null,null,null,null]},{"cat":"E","proj":"[기타] 전사 AI코치 운영","m":[0.14,0.17,0.11,0.25,0.11,0.15,0.26,0.31,0.08,null,null,null]},{"cat":"E","proj":"[기타] 주간보고, 일반회의 & 행사 (2026년)","m":[0.04,0.03,0.02,0.03,0.01,0.07,0.02,0.02,0.02,0.03,null,null]},{"cat":"B3","proj":"휴가/병가 (2026년)","m":[0.05,0.12,0.12,0.05,0.08,0.03,0.05,0.1,0.1,0.08,null,null]}]},{"name":"박진용","note":"","pos":"위원","cat":"B1","rows":[{"cat":"B1","proj":"[구축] CRM 시스템 키오스크 및 터치모니터외 납품","m":[null,null,null,null,0.15,0.1,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] 하이택배 시스템 운영 (2026)","m":[null,null,null,null,0.06,0.04,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] 하이홈 시스템 운영(2026)","m":[null,null,null,0.2,0.64,0.28,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] SK하이이엔지 전자입찰/전자계약 시스템 운영","m":[null,null,null,null,null,0.01,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] SKON 26년 하반기 행복ICT 시스템 운영 13건","m":[null,null,null,null,null,0.1,1,0.95,1,0.8,null,null]},{"cat":"U","proj":"[하자보수] SKI 홈페이지 리뉴얼","m":[0.32,null,null,null,null,null,null,null,null,null,null,null]},{"cat":"U","proj":"[ICT본부] 제안/견적/컨설팅 기술지원(2026년)","m":[0.25,0.75,0.67,0.53,0.07,0.25,null,null,null,null,null,null]},{"cat":"E","proj":"[기타] 기타&개인교육 (2026년)","m":[0.25,0.2,0.21,0.06,0.05,null,null,null,null,null,null,null]},{"cat":"E","proj":"[기타] 주간보고, 일반회의 & 행사 (2026년)","m":[0.04,0.02,0.02,0.03,0.03,0.14,null,null,null,null,null,null]},{"cat":"B3","proj":"휴가/병가 (2026년)","m":[0.14,0.03,0.1,0.18,null,0.08,null,0.05,null,0.2,null,null]}]},{"name":"임기성","note":"","pos":"매니저","cat":"B1","rows":[{"cat":"B1","proj":"[구축] SK 하이스텍 주재원 시스템 개발","m":[null,null,null,0.05,0.68,0.84,0.9,0.9,0.6,0.68,null,null]},{"cat":"B2","proj":"[운영] 26년 클릭ISO 시스템 운영","m":[0.54,0.06,0.05,0.05,null,null,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] 하이홈 시스템 운영(2026)","m":[null,null,null,0.12,0.21,null,null,null,null,0.21,null,null]},{"cat":"U","proj":"[하자보수] SK하이닉스 HyPrivacy 고도화","m":[null,null,null,null,null,null,null,null,null,null,null,null]},{"cat":"U","proj":"[ICT본부] 제안/견적/컨설팅 기술지원(2026년)","m":[null,null,0.14,null,null,null,null,null,null,null,null,null]},{"cat":"E","proj":"[기타] 기타&개인교육 (2026년)","m":[null,0.79,0.74,0.64,null,null,null,null,null,null,null,null]},{"cat":"E","proj":"[기타] 주간보고, 일반회의 & 행사 (2026년)","m":[0.46,0.04,0.07,0.1,0.06,0.06,0.05,0.05,0.1,0.06,null,null]},{"cat":"B3","proj":"휴가/병가 (2026년)","m":[null,0.12,null,0.05,0.06,0.1,0.05,0.05,0.3,0.05,null,null]}]},{"name":"이소라","note":"","pos":"매니저","cat":"B1","rows":[{"cat":"B1","proj":"[구축] 아모레퍼시픽 AI Blink 고도화","m":[null,null,null,null,null,null,null,null,null,1,null,null]},{"cat":"B1","proj":"[구축] SK 하이스텍 주재원 시스템 개발","m":[null,null,null,null,null,0.88,0.38,0.2,0.43,null,null,null]},{"cat":"B1","proj":"[구축] CRM 시스템 키오스크 2차납품","m":[null,null,null,null,null,null,null,null,0.15,null,null,null]},{"cat":"B2","proj":"[운영] 하이택배 시스템 운영 (2026)","m":[null,null,null,null,null,null,null,0.09,0.09,null,null,null]},{"cat":"B2","proj":"[운영] 하이홈 시스템 운영","m":[null,null,null,null,null,null,0.07,0.06,0.09,null,null,null]},{"cat":"U","proj":"[ICT본부] 제안/견적/컨설팅 기술지원(2026년)","m":[null,0.45,0.14,0.04,0.44,null,null,null,0.15,null,null,null]},{"cat":"E","proj":"[기타] 기타&개인교육 (2026년)","m":[0.75,0.19,0.47,0.68,0.36,0.01,0.01,null,0.08,null,null,null]},{"cat":"E","proj":"[기타] 전사 AI코치 운영","m":[null,null,null,null,null,null,0.44,0.42,null,null,null,null]},{"cat":"E","proj":"[기타] 주간보고, 일반회의 & 행사 (2026년)","m":[0.2,0.18,0.39,0.09,0.14,0.07,0.05,0.08,0.02,null,null,null]},{"cat":"B3","proj":"휴가/병가 (2026년)","m":[0.05,0.18,null,0.18,0.06,0.05,0.05,0.15,null,null,null,null]}]},{"name":"최성식","note":"","pos":"매니저","cat":"B1","rows":[{"cat":"B1","proj":"[구축] SK 하이스텍 주재원 시스템 개발","m":[null,null,null,0.39,0.84,0.52,0.45,0.68,0.76,0.48,null,null]},{"cat":"U","proj":"[ICT본부] 제안/견적/컨설팅 기술지원(2026년)","m":[0.9,0.84,0.92,0.52,null,null,null,null,0.05,null,null,null]},{"cat":"E","proj":"[기타] 전사 AI코치 운영","m":[0.01,null,null,null,null,null,null,null,null,null,null,null]},{"cat":"E","proj":"[기타] 기타&개인교육 (2026년)","m":[null,null,null,null,0.06,0.37,0.46,0.28,0.1,0.33,null,null]},{"cat":"E","proj":"[기타] 주간보고, 일반회의 & 행사 (2026년)","m":[0.05,0.04,0.04,0.04,0.05,0.04,0.04,0.04,0.04,0.04,null,null]},{"cat":"B3","proj":"휴가/병가 (2026년)","m":[0.05,0.12,0.05,0.05,0.06,0.08,0.05,null,0.05,0.15,null,null]}]},{"name":"김경모","note":"","pos":"매니저","cat":"B1","rows":[{"cat":"B1","proj":"[구축] SK 하이스텍 주재원 시스템 개발","m":[null,null,null,0.22,0.74,0.89,0.43,0.15,0.08,0.29,null,null]},{"cat":"B1","proj":"[구축] CRM 시스템 키오스크 2차납품","m":[null,null,null,null,null,null,null,null,0.16,0.03,null,null]},{"cat":"B2","proj":"[운영] 하이홈 시스템 운영(2026)","m":[null,null,null,null,null,null,null,0.1,0.21,0.11,null,null]},{"cat":"U","proj":"[ICT본부] 제안/견적/컨설팅 기술지원(2026년)","m":[0.15,0.35,0.24,0.32,null,null,null,null,null,0.05,null,null]},{"cat":"E","proj":"[기타] 기타&개인교육 (2026년)","m":[0.33,null,0.04,null,0.16,null,0.38,0.1,0.48,0.41,null,null]},{"cat":"E","proj":"[기타] 전사 AI코치 운영","m":[0.23,0.46,0.59,0.4,0.01,0.01,0.15,0.5,null,null,null,null]},{"cat":"E","proj":"[기타] 주간보고, 일반회의 & 행사 (2026년)","m":[0.04,0.02,0.03,0.02,0.03,0.05,0.05,0.02,0.03,0.03,null,null]},{"cat":"B3","proj":"휴가/병가 (2026년)","m":[0.24,0.18,0.1,0.05,0.06,0.05,null,0.13,0.05,0.08,null,null]}]},{"name":"박해동","note":"","pos":"매니저","cat":"B1","rows":[{"cat":"B1","proj":"[구축] SK 하이스텍 주재원 시스템 개발","m":[null,null,null,0.01,0.06,0.03,0.04,0.06,0.01,0.01,null,null]},{"cat":"B2","proj":"[운영] 2026년 SKI계열 홈페이지 운영 용역","m":[null,null,0.07,null,null,null,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] 하이홈 시스템 운영(2026)","m":[null,null,null,0.78,0.74,0.9,0.87,0.75,0.85,0.75,null,null]},{"cat":"U","proj":"[ICT본부] 제안/견적/컨설팅 기술지원(2026년)","m":[0.03,0.05,0.12,null,null,null,0.01,null,null,null,null,null]},{"cat":"U","proj":"[하자보수] SK하이닉스 하이홈 숙소관리 기능 개발","m":[0.13,0.69,0.63,null,null,null,null,null,null,null,null,null]},{"cat":"U","proj":"전사 시스템/네트웍 관리(2026년)","m":[0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.02,0.01,0.02,null,null]},{"cat":"E","proj":"[기타] 기타&개인교육 (2026년)","m":[0.63,null,null,null,0.04,null,null,null,null,0.01,null,null]},{"cat":"E","proj":"[기타] 주간보고, 일반회의 & 행사 (2026년)","m":[0.11,0.13,0.1,0.15,0.08,0.06,0.07,0.07,0.08,0.06,null,null]},{"cat":"B3","proj":"휴가/병가 (2026년)","m":[0.1,0.12,0.07,0.05,0.06,null,null,0.1,0.05,0.15,null,null]}]}],"headcount":[8,8,8,8,8,8,8,8,8,8,8,8]},"nw":{"people":[{"name":"한정섭","note":"","pos":"팀장","cat":"B1","rows":[{"cat":"U","proj":"[ICT본부] 제안/견적/컨설팅 기술지원(2026년)","m":[0.16,0.1,0.23,0.2,0.34,null,null,null,null,null,null,null]},{"cat":"E","proj":"[기타] 사업 및 조직 관리(팀장/선임자용) (2026년)","m":[0.37,0.12,0.07,null,null,null,null,null,null,null,null,null]},{"cat":"E","proj":"[기타] 주간보고, 일반회의 & 행사 (2026년)","m":[0.07,0.09,0.06,0.09,0.06,null,null,null,null,null,null,null]},{"cat":"B3","proj":"휴가/병가 (2026년)","m":[null,0.18,null,0.09,0.11,null,null,null,null,null,null,null]}]},{"name":"김호균","note":"","pos":"위원","cat":"B1","rows":[{"cat":"B1","proj":"[구축] SK VIEW 온라인홍보관 개발","m":[null,null,null,null,0.06,0.46,null,null,null,null,null,null]},{"cat":"B1","proj":"[구축] SK 에코플랜트 시스템 업그레이드","m":[0.74,0.51,0.79,0.77,0.76,null,null,null,null,null,null,null]},{"cat":"B1","proj":"[구축] BSHE 고위험 시험평가 시스템 개발","m":[null,null,null,null,null,null,null,0.15,0.72,0.65,null,null]},{"cat":"B1","proj":"[구축] SK 에코플랜트 개인정보DB암호화확대 적용","m":[null,null,null,null,null,null,null,0.05,0.18,0.16,null,null]},{"cat":"B2","proj":"[운영] SK하이닉스 개인정보보호포털(HyPrivacy) 홈페이지 운영","m":[null,null,0.01,null,null,null,null,null,null,null,null,null]},{"cat":"U","proj":"[ICT본부] 제안/견적/컨설팅 기술지원(2026년)","m":[0.02,0.01,0.05,0.06,0.03,0.17,0.16,0.36,0.01,0.01,null,null]},{"cat":"E","proj":"[기타] 개인교육&기타 (2026년)","m":[0.08,0.02,0.01,null,0.03,0.2,0.25,null,null,null,null,null]},{"cat":"E","proj":"[기타] 전사 AI코치 운영","m":[0.12,0.02,0.1,0.12,0.09,0.14,0.46,0.37,null,0.01,null,null]},{"cat":"E","proj":"[기타] 주간보고, 일반회의 & 행사 (2026년)","m":[0.04,0.02,0.05,0.05,0.03,0.03,0.04,0.02,0.09,0.02,null,null]},{"cat":"B3","proj":"휴가/병가 (2026년)","m":[null,0.41,null,null,null,0.05,0.09,0.05,null,0.15,null,null]}]},{"name":"임승재","note":"","pos":"매니저","cat":"B1","rows":[{"cat":"B1","proj":"[구축] SK VIEW 온라인홍보관 개발","m":[null,null,null,null,0.06,0.45,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영][데이터라벨링] [협약품의] 독자 AI 파운데이션 모델 프로젝트 공동활용 데이터 지원사업","m":[null,null,null,null,0.2,null,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] SKON 26년 하반기 행복ICT 시스템 운영 13건","m":[null,null,null,null,null,0.25,0.86,0.95,0.95,0.93,null,null]},{"cat":"U","proj":"[ICT본부] 제안/견적/컨설팅 기술지원(2026년)","m":[0.73,0.17,0.24,0.35,0.33,0.19,null,null,null,null,null,null]},{"cat":"U","proj":"재단 홈페이지 리뉴얼 (2026년)","m":[null,null,0.33,null,null,null,null,null,null,null,null,null]},{"cat":"E","proj":"[기타] 기타&개인교육 (2026년)","m":[0.18,0.65,0.29,0.55,0.21,null,null,null,null,null,null,null]},{"cat":"E","proj":"[기타] 주간보고, 일반회의 & 행사 (2026년)","m":[0.05,0.06,0.09,0.11,0.15,0.06,null,null,null,null,null,null]},{"cat":"B3","proj":"휴가/병가 (2026년)","m":[0.05,0.12,0.05,null,0.06,0.05,0.14,0.05,0.05,0.07,null,null]}]},{"name":"이영열","note":"","pos":"매니저","cat":"B1","rows":[{"cat":"B1","proj":"[구축] SK에코플랜트 뉴스룸 사이트 구축","m":[0.1,0.05,0.01,null,null,null,null,null,null,null,null,null]},{"cat":"B1","proj":"[구축] 아모레퍼시픽 AI Blink 고도화","m":[null,null,null,null,null,null,null,null,0.24,0.95,null,null]},{"cat":"B2","proj":"[운영][데이터라벨링] [협약품의] 독자 AI 파운데이션 모델 프로젝트 공동활용 데이터 지원사업","m":[null,null,null,null,0.17,null,null,null,null,null,null,null]},{"cat":"U","proj":"[ESG본부] 제안/견적/컨설팅 기술지원(2026년)","m":[null,null,null,null,null,null,0.18,null,null,null,null,null]},{"cat":"U","proj":"[ICT본부] 제안/견적/컨설팅 기술지원(2026년)","m":[0.07,0.27,0.52,0.18,0.17,0.64,0.05,0.73,0.31,null,null,null]},{"cat":"E","proj":"[기타] 기타&개인교육 (2026년)","m":[0.73,0.54,0.45,0.72,0.6,0.34,0.53,0.19,0.34,null,null,null]},{"cat":"E","proj":"[기타] 전사 AI코치 운영","m":[0.01,0.01,0.01,null,null,0.01,null,0.01,0.01,null,null,null]},{"cat":"E","proj":"[기타] 주간보고, 일반회의 & 행사 (2026년)","m":[null,0.02,0.02,0.01,0.01,0.01,0.01,0.02,0.02,null,null,null]},{"cat":"B3","proj":"휴가/병가 (2026년)","m":[0.1,0.12,null,0.09,0.06,null,0.23,0.05,0.08,0.05,null,null]}]},{"name":"차영심","note":"","pos":"매니저","cat":"B1","rows":[{"cat":"B1","proj":"[구축] SK에코플랜트 뉴스룸 사이트 구축","m":[0.66,0.03,null,null,null,null,null,null,null,null,null,null]},{"cat":"B1","proj":"[구축] SK VIEW 온라인홍보관 개발","m":[null,null,null,null,null,0.5,null,null,null,null,null,null]},{"cat":"B1","proj":"[구축] SV실천 Platform '행가래' 이용 Service","m":[null,null,null,null,null,null,0.18,null,null,null,null,null]},{"cat":"B2","proj":"[운영][데이터라벨링] [협약품의] 독자 AI 파운데이션 모델 프로젝트 공동활용 데이터 지원사업","m":[null,null,null,null,0.28,null,null,null,null,null,null,null]},{"cat":"U","proj":"[ESG본부] 제안/견적/컨설팅 기술지원(2026년)","m":[null,null,null,null,null,null,0.05,null,null,null,null,null]},{"cat":"U","proj":"[ICT본부] 제안/견적/컨설팅 기술지원(2026년)","m":[0.11,0.37,0.3,0.42,0.42,0.02,0.02,0.32,0.06,null,null,null]},{"cat":"U","proj":"재단 홈페이지 리뉴얼 (2026년)","m":[null,null,0.1,null,null,null,null,null,null,null,null,null]},{"cat":"E","proj":"[기타] 기타&개인교육 (2026년)","m":[0.11,0.34,0.56,0.46,0.22,0.41,0.68,0.6,0.86,0.88,null,null]},{"cat":"E","proj":"[기타] 전사 AI코치 운영","m":[null,0.13,0.01,null,null,null,null,null,null,null,null,null]},{"cat":"E","proj":"[기타] 주간보고, 일반회의 & 행사 (2026년)","m":[0.03,0.02,0.02,0.03,0.03,0.03,0.03,0.03,0.03,0.02,null,null]},{"cat":"B3","proj":"휴가/병가 (2026년)","m":[0.1,0.12,0.02,0.09,0.06,0.05,0.05,0.05,0.05,0.1,null,null]}]},{"name":"양윤선","note":"","pos":"매니저","cat":"B1","rows":[{"cat":"B1","proj":"[구축] SK VIEW 온라인홍보관 개발","m":[null,null,null,null,0.03,0.49,null,null,null,null,null,null]},{"cat":"B1","proj":"[구축] SK 에코플랜트 시스템 업그레이드","m":[0.82,0.51,null,null,null,null,null,null,null,null,null,null]},{"cat":"B1","proj":"[구축] SV실천 Platform '행가래' 이용 Service","m":[null,null,null,null,null,null,0.2,null,null,null,null,null]},{"cat":"B2","proj":"[운영][데이터라벨링] [협약품의] 독자 AI 파운데이션 모델 프로젝트 공동활용 데이터 지원사업","m":[null,null,null,null,0.28,null,null,null,null,null,null,null]},{"cat":"B2","proj":"[운영] SKON 26년 하반기 행복ICT 시스템 운영 13건","m":[null,null,null,null,null,null,null,null,null,0.67,null,null]},{"cat":"U","proj":"[ESG본부] 제안/견적/컨설팅 기술지원(2026년)","m":[null,null,null,null,null,null,0.21,null,null,null,null,null]},{"cat":"U","proj":"[ICT본부] 제안/견적/컨설팅 기술지원(2026년)","m":[0.11,null,0.3,0.68,0.47,0.07,0.22,0.48,0.03,null,null,null]},{"cat":"U","proj":"재단 홈페이지 관리 (2026년)","m":[null,null,0.2,null,null,null,null,null,null,null,null,null]},{"cat":"U","proj":"재단 홈페이지 리뉴얼 (2026년)","m":[null,null,0.13,null,null,null,null,null,null,null,null,null]},{"cat":"E","proj":"[기타] 개인교육&기타 (2026년)","m":[null,0.35,0.2,0.23,0.13,0.28,0.27,0.36,0.79,0.32,null,null]},{"cat":"E","proj":"[기타] 전사 AI코치 운영","m":[null,0.01,null,null,null,0.01,null,null,null,null,null,null]},{"cat":"E","proj":"[기타] 주간보고, 일반회의 & 행사 (2026년)","m":[0.02,0.02,0.02,0.02,0.01,0.03,0.03,0.03,0.03,0.01,null,null]},{"cat":"B3","proj":"휴가/병가 (2026년)","m":[0.05,0.12,0.14,0.07,0.08,0.13,0.07,0.13,0.15,null,null,null]}]},{"name":"박태영","note":"","pos":"매니저","cat":"B1","rows":[{"cat":"B1","proj":"[구축] SK VIEW 온라인홍보관 개발","m":[null,null,null,null,null,0.57,null,null,null,null,null,null]},{"cat":"B1","proj":"[구축] SK 에코플랜트 시스템 업그레이드","m":[0.63,0.66,0.7,0.74,0.49,null,null,null,null,null,null,null]},{"cat":"B1","proj":"[구축] SK 에코플랜트 개인정보DB암호화확대 적용","m":[null,null,null,null,null,null,null,0.03,0.41,0.77,null,null]},{"cat":"B2","proj":"[운영] 2026년 함께누리몰 유지보수 및 운영 용역","m":[null,null,null,null,null,null,null,0.19,0.22,null,null,null]},{"cat":"B2","proj":"[운영] SK하이닉스 개인정보보호포털(HyPrivacy) 홈페이지 운영","m":[0.05,0.07,0.16,0.05,0.02,0.21,0.26,0.15,0.13,0.11,null,null]},{"cat":"B2","proj":"[운영] SK하이닉스 새마을금고 홈페이지 운영(2026년)","m":[null,null,null,null,null,null,null,0.34,0.14,null,null,null]},{"cat":"B2","proj":"[운영] 행복나눔재단 세상파일 홈페이지 운영(2026년)","m":[null,null,null,null,null,null,null,0.13,null,null,null,null]},{"cat":"B2","proj":"[운영] [인쇄] SK주식회사 2026년 인쇄서비스 운영","m":[null,null,null,0.05,0.34,null,null,null,null,null,null,null]},{"cat":"U","proj":"[ESG본부] 제안/견적/컨설팅 기술지원(2026년)","m":[null,null,null,null,null,null,0.16,null,null,null,null,null]},{"cat":"U","proj":"[ICT본부] 제안/견적/컨설팅 기술지원(2026년)","m":[null,null,0.02,null,null,null,null,null,null,null,null,null]},{"cat":"U","proj":"전사 시스템/네트웍 관리(2026년)","m":[null,null,0.02,null,null,null,null,null,null,null,null,null]},{"cat":"U","proj":"재단 홈페이지 리뉴얼 (2026년)","m":[null,null,null,null,0.01,null,null,null,null,null,null,null]},{"cat":"E","proj":"[기타] 개인교육&기타 (2026년)","m":[0.24,0.06,null,null,null,0.1,0.45,null,null,null,null,null]},{"cat":"E","proj":"[기타] 전사 AI코치 운영","m":[null,null,0.01,null,null,null,null,null,null,null,null,null]},{"cat":"E","proj":"[기타] 주간보고, 일반회의 & 행사 (2026년)","m":[0.08,0.09,0.07,0.07,0.08,0.08,0.09,0.08,0.1,0.07,null,null]},{"cat":"B3","proj":"휴가/병가 (2026년)","m":[null,0.12,0.02,0.09,0.06,0.05,0.05,0.08,null,0.05,null,null]}]}],"headcount":[7,7,7,7,7,7,7,7,7,7,7,7]},"ai":{"people":[{"name":"김준형","note":"","pos":"팀장","cat":"B1","rows":[{"cat":"U","proj":"[ICT본부] 제안/견적/컨설팅 기술지원(2026년)","m":[null,null,null,null,null,null,null,null,null,null,null,null]},{"cat":"E","proj":"[기타] 사업 및 조직 관리(팀장/선임자용) (2026년)","m":[null,null,null,null,null,null,null,null,null,null,null,null]},{"cat":"E","proj":"[기타] 주간보고, 일반회의 & 행사 (2026년)","m":[null,null,null,null,null,null,null,null,null,null,null,null]},{"cat":"B3","proj":"휴가/병가 (2026년)","m":[null,null,null,null,null,null,null,null,null,null,null,null]}]},{"name":"심규현","note":"","pos":"매니저","cat":"B1","rows":[{"cat":"B1","proj":"[데이터라벨링] [아모레퍼시픽] 자체 sLLM구축 데이터라벨링","m":[0.5,0.35,0.5,0.48,0.5,0.5,0.28,null,null,null,null,null]},{"cat":"B1","proj":"[데이터라벨링] [아모레퍼시픽] 제품 아트워크 AI검수 프로젝트","m":[0.5,0.35,0.5,0.48,0.5,0.5,0.28,1,1,1,null,null]},{"cat":"E","proj":"[기타] 개인교육&기타 (2026년)","m":[null,null,null,0.04,null,null,null,null,null,null,null,null]},{"cat":"B3","proj":"휴가/병가 (2026년)","m":[null,0.29,null,null,null,null,0.44,null,null,null,null,null]}]},{"name":"장재형","note":"","pos":"사원","cat":"B1","rows":[{"cat":"B1","proj":"[데이터라벨링] [아모레퍼시픽] 제품 아트워크 AI검수 프로젝트","m":[1,1,1,1,0.97,0.95,0.55,1,0.77,0.85,null,null]},{"cat":"B1","proj":"[데이터라벨링] AI라벨링사업_다솔솔루션 Bounding-box 데이터 라벨링","m":[null,null,null,null,null,null,0.45,null,null,null,null,null]},{"cat":"B3","proj":"휴가/병가 (2026년)","m":[null,null,null,null,0.03,0.05,null,null,0.23,0.15,null,null]}]},{"name":"안병준","note":"(2026-01-12 입사)","pos":"매니저","cat":"B1","rows":[{"cat":"B1","proj":"[데이터라벨링] [아모레퍼시픽] 자체 sLLM구축 데이터라벨링","m":[0.504,0.24,null,null,null,null,null,null,null,null,null,null],"x":{"0":"=0.36*(21/15)"}},{"cat":"B1","proj":"[데이터라벨링] [아모레퍼시픽] 제품 아트워크 AI검수 프로젝트","m":[0.504,0.24,null,null,null,null,null,null,null,null,null,null],"x":{"0":"=0.36*(21/15)"}},{"cat":"U","proj":"[영업지원] 데이터 라벨링","m":[null,0.4,1,0.77,0.97,0.8,1,0.97,0.85,1,null,null]},{"cat":"B3","proj":"휴가/병가 (2026년)","m":[null,0.12,null,null,0.03,0.2,null,0.03,0.15,null,null,null]}],"memo":"1월 근무일: 21 → (21/15)"},{"name":"김용은","note":"(2026-02-02 입사)","pos":"위원","cat":"B1","rows":[{"cat":"B1","proj":"[데이터라벨링] SKT 상용 서비스 음성 로그 데이터 구축","m":[null,1,1,1,1,0.95,1,1,0.92,0.95,null,null]},{"cat":"B3","proj":"휴가/병가 (2026년)","m":[null,null,null,null,null,0.05,null,null,0.08,0.05,null,null]}]},{"name":"신주영","note":"(2026-02-02 입사)","pos":"매니저","cat":"B1","rows":[{"cat":"B1","proj":"[데이터라벨링] SKT 상용 서비스 음성 로그 데이터 구축","m":[null,1,1,1,1,1,1,1,0.97,1,null,null]},{"cat":"B3","proj":"휴가/병가 (2026년)","m":[null,null,null,null,null,null,null,null,0.03,null,null]}]},{"name":"박민경","note":"(2026-02-04 입사)\n(2026-08-19 퇴사)","pos":"매니저","cat":"B1","rows":[{"cat":"B1","proj":"[데이터라벨링] SKT 상용 서비스 음성 로그 데이터 구축","m":[null,0.9973333333333333,1,1,1,1,1,0.9,null,null,null,null],"x":{"1":"=0.88*(17/15)"},"memo":"2월 근무일: 17 → (17/15)"},{"cat":"B3","proj":"휴가/병가 (2026년)","m":[null,null,null,null,null,null,null,0.1,null,null,null,null]}]},{"name":"안선민","note":"(2026-02-04 입사)","pos":"매니저","cat":"B1","rows":[{"cat":"B1","proj":"[데이터라벨링] SKT 상용 서비스 음성 로그 데이터 구축","m":[null,0.9973333333333333,1,1,1,1,0.93,0.95,1,1,null,null],"x":{"1":"=0.88*(17/15)"},"memo":"2월 근무일: 17 → (17/15)"},{"cat":"B3","proj":"휴가/병가 (2026년)","m":[null,null,null,null,null,null,0.07,0.05,null,null,null,null]}]},{"name":"이지은","note":"(2026-02-04 입사)","pos":"매니저","cat":"B1","rows":[{"cat":"B1","proj":"[데이터라벨링] SKT 상용 서비스 음성 로그 데이터 구축","m":[null,0.9973333333333333,1,1,1,1,1,0.87,1,0.88,null,null],"x":{"1":"=0.88*(17/15)"},"memo":"2월 근무일: 17 → (17/15)"},{"cat":"B3","proj":"휴가/병가 (2026년)","m":[null,null,null,null,null,null,null,0.13,null,0.12,null,null]}]},{"name":"황문영","note":"(2026-02-04 입사)","pos":"매니저","cat":"B1","rows":[{"cat":"B1","proj":"[데이터라벨링] SKT 상용 서비스 음성 로그 데이터 구축","m":[null,0.9973333333333333,1,1,1,1,1,1,1,0.97,null,null],"x":{"1":"=0.88*(17/15)"},"memo":"2월 근무일: 17 → (17/15)"},{"cat":"B3","proj":"휴가/병가 (2026년)","m":[null,null,null,null,null,null,null,null,null,0.03,null,null]}]},{"name":"김명진","note":"(2026-02-13 입사)","pos":"매니저","cat":"B1","rows":[{"cat":"B1","proj":"[데이터라벨링] SKT 상용 서비스 음성 로그 데이터 구축","m":[null,0.9987499999999999,1,1,1,1,1,1,0.95,1,null,null],"x":{"1":"=0.47*(17/8)"},"memo":"2월 근무일: 17 → (17/8)"},{"cat":"B3","proj":"휴가/병가 (2026년)","m":[null,null,null,null,null,null,null,null,0.05,null,null,null]}]},{"name":"김서희","note":"(2026-02-23 입사)","pos":"매니저","cat":"B1","rows":[{"cat":"B1","proj":"[데이터라벨링] SKT 상용 서비스 음성 로그 데이터 구축","m":[null,1.003,1,1,1,1,0.95,1,1,0.93,null,null],"x":{"1":"=0.295*(17/5)"},"memo":"2월 근무일: 17 → (17/5)"},{"cat":"B3","proj":"휴가/병가 (2026년)","m":[null,null,null,null,null,null,0.05,null,null,0.07,null,null]}]},{"name":"배홍재","note":"(2026-08-03 입사)","pos":"사원","cat":"B1","rows":[{"cat":"B1","proj":"[데이터라벨링] AI라벨링사업_다솔솔루션 Bounding-box 데이터 라벨링","m":[null,null,null,null,null,null,null,0.55,0.75,0.45,null,null]},{"cat":"U","proj":"[영업지원] 데이터 라벨링","m":[null,null,null,null,null,null,null,0.45,0.25,0.5,null,null]},{"cat":"B3","proj":"휴가/병가 (2026년)","m":[null,null,null,null,null,null,null,null,null,0.05,null,null]}]},{"name":"이정화","note":"(2026-09-07 입사)","pos":"사원","cat":"B1","rows":[{"cat":"B1","proj":"[데이터라벨링] SKT 상용 서비스 음성 로그 데이터 구축","m":[null,null,null,null,null,null,null,null,1,1,null,null]},{"cat":"B3","proj":"휴가/병가 (2026년)","m":[null,null,null,null,null,null,null,null,null,null,null,null]}]}],"headcount":[4,12,12,12,12,12,12,13,13,13,13,13]},"os":{"people":[{"name":"박제두","note":"(2026-01-21 입사)","pos":"팀장","cat":"B1","rows":[{"cat":"U","proj":"[ICT본부] 제안/견적/컨설팅 기술지원(2026년)","m":[null,null,null,null,null,null,null,null,null,null,null,null]},{"cat":"E","proj":"[기타] 사업 및 조직 관리(팀장/선임자용) (2026년)","m":[1,1,1,1,1,1,1,1,1,1,null,null],"x":{"0":"=IF(0.24*(21/5)>1,1,0.24*(21/5))"}},{"cat":"E","proj":"[기타] 주간보고, 일반회의 & 행사 (2026년)","m":[null,null,null,null,null,null,null,null,null,null,null,null]},{"cat":"B3","proj":"휴가/병가 (2026년)","m":[null,null,null,null,null,null,null,null,null,null,null,null]}]}],"headcount":[1,1,1,1,1,1,1,1,1,1,1,1]},"hq":{"people":[{"name":"류수정","note":"(일 1.5시간\n단축근무\n진행중)\n출근 08:30\n퇴근 16:00\n(6.5시간 근무)","pos":"매니저","cat":"B1","rows":[{"cat":"U","proj":"[ICT본부] 제안/견적/컨설팅 기술지원(2026년)","m":[0.9230769230769231,0.9230769230769231,0.9353846153846155,0.8,0.996923076923077,0.996923076923077,0.996923076923077,0.996923076923077,0.996923076923077,0.996923076923077,null,null],"x":{"0":"=0.75*(16/13)","1":"=0.75*(16/13)","2":"=0.76*(16/13)","3":"=0.65*(16/13)","4":"=0.81*(16/13)","5":"=0.81*(16/13)","6":"=0.81*(16/13)","7":"=0.81*(16/13)","8":"=0.81*(16/13)","9":"=0.81*(16/13)"},"memo":"시간비율: *(16/13) · 시간: 8 → 6.5 · 6.5*5 = 32.5"},{"cat":"E","proj":"[기타] 사업 및 조직 관리(팀장/선임자용) (2026년)","m":[null,null,null,null,null,null,null,null,null,null,null,null]},{"cat":"E","proj":"[기타] 주간보고, 일반회의 & 행사 (2026년)","m":[null,null,null,null,null,null,null,null,null,null,null,null]},{"cat":"B3","proj":"휴가/병가 (2026년)","m":[0.07384615384615385,0.036923076923076927,0.04923076923076924,0.19692307692307695,null,null,null,null,null,null,null,null],"x":{"0":"=0.06*(16/13)","1":"=0.03*(16/13)","2":"=0.04*(16/13)","3":"=0.16*(16/13)"}}]}],"headcount":[1,1,1,1,1,1,1,1,1,1,1,1]}};
+
+const M = 12;
+const CATS_P = ['B1', 'B2', 'B3', 'U'];
+const CATS_R = ['B1', 'B2', 'B3', 'U', 'E'];
+const POS = ['팀장', '위원', '매니저', '사원'];
+
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let uid = 0;
+const nid = () => 'i' + Date.now().toString(36) + (uid++).toString(36);
+
+// 데이터 정규화
+function normalize(d) {
+  const people = (d.people || []).map(p => {
+    // 이름이나 비고(note, memo)에 '퇴사' 단어가 들어간 사람은 퇴사로 초기 결정
+    const hasResign = (p.name + ' ' + (p.note || '') + ' ' + (p.memo || '')).includes('퇴사');
+    const status = p.status || (hasResign ? '퇴사' : '재직');
+    return {
+      id: p.id || nid(),
+      memo: p.memo || '',
+      name: p.name || '',
+      note: p.note || '',
+      pos: p.pos || '매니저',
+      status: status,
+      ok: Array.from({ length: M }, (_, j) => { const v = p.ok && p.ok[j]; return v === 2 ? 2 : (v ? 1 : 0); }),   // 0 미확인 · 1 확인(저장 전) · 2 저장 완료
+      cat: p.cat || 'B2',
+      rows: (p.rows || []).map(r => ({
+        id: r.id || nid(),
+        cat: r.cat || 'B2',
+        proj: r.proj || '',
+        memo: r.memo || '',
+        c: Object.assign({}, r.c || {}),
+        x: Object.assign({}, r.x || {}),
+        m: (r.m || []).slice(0, M).concat(Array(M).fill(null)).slice(0, M).map(v => (v === '' || v === undefined ? null : v))
+      }))
+    };
+  });
+
+  // 월별 인원은 엑셀처럼 직접 입력한 값을 사용 (팀 합계 표의 '인원' 행에서 수정)
+  return {
+    headcount: (d.headcount || []).slice(0, M).concat(Array(M).fill(null)).slice(0, M),
+    people: people
+  };
+}
+
+// 전체 팀 상태 및 현재 선택된 팀 관리
+let currentTeamId = 'ps';
+const TEAM_STATES = {};
+TEAMS.filter(t => t.kind === 'team').forEach(t => {
+  TEAM_STATES[t.id] = normalize(TEAM_DEFAULTS[t.id]);
+});
+let S = TEAM_STATES[currentTeamId];
+
+function currentTeamInfo() {
+  return TEAMS.find(t => t.id === currentTeamId) || TEAMS[0];
+}
+
+function renderTabs() {
+  let prev = null;
+  $('#teamTabs').innerHTML = TEAMS.map(t => {
+    const pre = (prev && prev !== 'team' && t.kind === 'team') ? '<span class="tab-sep" aria-hidden="true"></span>' : '';
+    prev = t.kind;
+    return pre + `<button type="button" class="tab-btn${t.kind !== 'team' ? ' rollup' : ''}${t.id === currentTeamId ? ' active' : ''}" data-team="${t.id}">${esc(t.name)}</button>`;
+  }).join('');
+}
+
+function setView(kind) {
+  $('#teamView').hidden = kind !== 'team';
+  $('#viewHQ').hidden = kind !== 'rollup';
+  $('#viewCmp').hidden = kind !== 'compare';
+}
+
+function switchTeam(teamId) {
+  const info = TEAMS.find(t => t.id === teamId);
+  if (!info) return;
+  currentTeamId = teamId;
+  $('#pageTitle').textContent = info.title;
+  renderTabs();
+  if (info.kind === 'rollup') { setView('rollup'); renderHQ(); }
+  else if (info.kind === 'compare') { setView('compare'); renderCmp(); }
+  else {
+    S = TEAM_STATES[teamId];
+    setView('team');
+    $('#teamTop').textContent = `${info.name} 합계`;
+    $('#q').value = '';
+    render();
+  }
+  notifySaved(`${info.name} 전환됨`);
+}
+
+/* ---------- 계산 로직 ---------- */
+function sums(p) {
+  const t = { B: Array(M).fill(0), U: Array(M).fill(0), E: Array(M).fill(0) };
+  p.rows.forEach(r => {
+    const k = r.cat[0];
+    if (!t[k]) return;
+    r.m.forEach((v, j) => {
+      if (typeof v === 'number') t[k][j] += v;
+    });
+  });
+  return t;
+}
+
+// 재직자 수 및 퇴사자 수 카운트 함수
+function getActiveCount(state, excludeLeaders = false) {
+  return (state.people || []).filter(p => (p.status || '재직') === '재직' && (!excludeLeaders || p.pos !== '팀장')).length;
+}
+
+function getResignedCount(state) {
+  return (state.people || []).filter(p => (p.status || '재직') === '퇴사').length;
+}
+
+function updateTeamBadge() {
+  const badge = $('#teamHeadcountBadge');
+  if (!badge || !S) return;
+  const act = getActiveCount(S, false);
+  const res = getResignedCount(S);
+  badge.textContent = `재직 ${act}명 · 퇴사 ${res}명 (전체 ${act + res}명)`;
+}
+
+function teamCalcFor(state, info, excludeLeaders) {
+  const tot = { B: Array(M).fill(0), U: Array(M).fill(0), E: Array(M).fill(0) };
+  state.people.forEach(p => {
+    if (excludeLeaders && p.pos === '팀장') return;
+    const s = sums(p);
+    for (const k in tot) {
+      s[k].forEach((v, j) => tot[k][j] += v);
+    }
+  });
+
+  // 월별 인원: 직접 입력값 (팀장 제외 표는 재직 중인 팀장 수만큼 뺌)
+  const leaders = state.people.filter(p => p.pos === '팀장' && (p.status || '재직') === '재직').length;
+  const hc = state.headcount.map(h => (typeof h === 'number' ? Math.max(0, h - (excludeLeaders ? leaders : 0)) : null));
+
+  const ratio = k => tot[k].map((v, j) => (hc[j] > 0 ? v / hc[j] : 0));
+  const rB = ratio('B'), rU = ratio('U'), rE = ratio('E');
+  if (excludeLeaders) (info.capExBillable || []).forEach(j => { if (rB[j] > 1) rB[j] = 1; });
+  return { tot, hc, rB, rU, rE, rBU: rB.map((v, j) => v + rU[j]) };
+}
+function teamCalc(excludeLeaders) { return teamCalcFor(S, currentTeamInfo(), excludeLeaders); }
+const hasExTable = state => state.people.some(p => p.pos === '팀장' && (p.status || '재직') === '재직') && state.people.some(p => p.pos !== '팀장' && (p.status || '재직') === '재직');
+
+const f2 = v => (v === null || v === undefined || v === '' ? '' : Number(v).toFixed(2));
+const pc = v => (Number(v) * 100).toFixed(1) + '%';
+
+/* ---------- UI 렌더링 ---------- */
+function selectHTML(opts, val, f) {
+  const list = opts.includes(val) ? opts : [val, ...opts];
+  const aria = f === 'pos' ? '직위/직책' : (f === 'status' ? '재직상태' : '구분');
+  return `<select data-f="${f}" data-c="${esc(val)}" aria-label="${aria}">` +
+    list.map(o => `<option${o === val ? ' selected' : ''}>${esc(o)}</option>`).join('') + '</select>';
+}
+
+function personHTML(p, i) {
+  const span = p.rows.length + 5;
+  const isResigned = (p.status || '재직') === '퇴사';
+  let h = `<tbody class="person${isResigned ? ' is-resigned' : ''}" data-p="${p.id}">`;
+  h += `<tr class="phead">
+    <td class="c-no st l0" rowspan="${span}">${i + 1}</td>
+    <td class="c-name st l1${p.memo ? ' memo' : ''}" rowspan="${span}">
+      <textarea class="in-name" data-f="name" rows="1" spellcheck="false" placeholder="이름" aria-label="이름 (줄바꿈 아래는 비고)"${p.memo ? ` title="${esc(p.memo)}"` : ''}>${esc(p.name + (p.note ? '\n' + p.note : ''))}</textarea>
+    </td>
+    <td class="c-pos st l2" rowspan="${span}">${selectHTML(POS, p.pos, 'pos')}</td>
+    <td class="c-status st l3" rowspan="${span}">${selectHTML(['재직', '퇴사'], p.status || '재직', 'status')}</td>
+    <td class="c-cat st l4">${selectHTML(CATS_P, p.cat, 'pcat')}</td>
+    <td class="c-proj st l5"><button class="btn-ok-all" type="button" data-act="ok-all" title="실적이 입력된 모든 월을 확인 처리 / 다시 누르면 해제">✓ 입력 월 전체 확인</button></td>
+    ${Array.from({ length: M }, (_, j) => `<td class="c-m" data-mj="${j}"><button class="okbtn" type="button" data-act="ok-toggle" data-j="${j}" title="${j + 1}월 확인" hidden>✓</button></td>`).join('')}
+    <td class="c-x"></td>
+    <td class="c-px" rowspan="${span}">
+      <button class="btn-del-person" type="button" data-act="del-person" title="해당 인원 전체 삭제">✕<br>인원 삭제</button>
+    </td>
+  </tr>`;
+
+  p.rows.forEach(r => {
+    h += `<tr data-r="${r.id}">
+      <td class="c-cat st l4">${selectHTML(CATS_R, r.cat, 'rcat')}</td>
+      <td class="c-proj st l5${r.memo ? ' memo' : ''}"><input data-f="proj" list="projlist" value="${esc(r.proj)}" placeholder="프로젝트명을 입력하세요" aria-label="프로젝트"${r.memo ? ` title="${esc(r.memo)}"` : ''}></td>`;
+    r.m.forEach((v, j) => {
+      const x = r.x && r.x[j];
+      h += `<td class="c-m${typeof v === 'number' ? ' has' : ''}${x ? ' fx' : ''}" data-mj="${j}"${r.c && r.c[j] ? ` data-cc="${r.c[j]}"` : ''} data-cell="${p.id}-${r.id}-${j}"><input data-f="m" data-j="${j}" inputmode="decimal" value="${f2(v)}" aria-label="${j + 1}월"${x ? ` title="${esc(x)}"` : ''}></td>`;
+    });
+    h += `<td class="c-x"><button class="x" type="button" data-act="del-row" aria-label="프로젝트 삭제" title="이 프로젝트 행 삭제">×</button></td></tr>`;
+  });
+
+  [
+    ['B', '①', 'Billable 합계 (B1+B2+B3)'],
+    ['U', '②', 'Util 소계 (U)'],
+    ['E', '③', '기타 소계 (E)']
+  ].forEach(([k, n, lab]) => {
+    h += `<tr class="sum"><td class="c-cat st l4">${n}</td><td class="c-proj st l5">${lab}</td>` +
+      Array.from({ length: M }, (_, j) => `<td class="c-m" data-s="${k}" data-j="${j}"></td>`).join('') +
+      '<td class="c-x"></td></tr>';
+  });
+
+  h += `<tr class="addrow">
+    <td class="c-cat st l4"></td>
+    <td class="c-proj st l5">
+      <button class="btn-add-proj" type="button" data-act="add-row">+ 프로젝트 추가</button>
+    </td>
+    <td colspan="${M + 1}"></td>
+  </tr></tbody>`;
+  return h;
+}
+
+function autoSize(el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }
+window.addEventListener('resize', () => document.querySelectorAll('textarea.in-name').forEach(autoSize));
+
+function render() {
+  const head = `<thead>
+    <tr>
+      <th rowspan="2" class="w-no st l0">No.</th>
+      <th rowspan="2" class="w-name st l1">이름</th>
+      <th rowspan="2" class="w-pos st l2">직위/<br>직책</th>
+      <th rowspan="2" class="w-status st l3">재직<br>상태</th>
+      <th rowspan="2" class="w-cat st l4">구분</th>
+      <th rowspan="2" class="w-proj st l5">프로젝트</th>
+      ${Array.from({ length: M }, (_, j) => `<th class="mh w-m">${j + 1}월</th>`).join('')}
+      <th rowspan="2" class="w-x" title="프로젝트 행 삭제">행 삭제</th>
+      <th rowspan="2" class="w-px" title="인원 전체 삭제">인원 삭제</th>
+    </tr>
+    <tr>${Array.from({ length: M }, () => '<th class="mh">실적</th>').join('')}</tr>
+  </thead>`;
+
+  $('#scroller').innerHTML = `<table id="sheet">
+    <colgroup>
+      <col class="w-no"><col class="w-name"><col class="w-pos"><col class="w-status"><col class="w-cat"><col class="w-proj">
+      ${'<col class="w-m">'.repeat(M)}<col class="w-x"><col class="w-px">
+    </colgroup>
+    ${head}
+    ${S.people.map(personHTML).join('')}
+  </table>` + (S.people.length ? '' : `<div class="empty">${esc(currentTeamInfo().name)}에 등록된 인원이 없습니다. 상단의 “+ 인원 추가” 버튼을 눌러 추가하세요.</div>`);
+
+  S.people.forEach(p => updateSums(p.id));
+  document.querySelectorAll('textarea.in-name').forEach(autoSize);
+  updateTeamBadge();
+  renderTeam();
+  updateDatalist();
+  applyFilter();
+  if (typeof fitScroller === 'function') fitScroller();
+}
+
+function updateSums(pid) {
+  const p = S.people.find(x => x.id === pid);
+  const tb = $(`tbody[data-p="${pid}"]`);
+  if (!p || !tb) return;
+  const s = sums(p);
+  tb.querySelectorAll('td[data-s]').forEach(td => {
+    const v = s[td.dataset.s][td.dataset.j];
+    td.textContent = v.toFixed(2);
+    td.classList.toggle('z', Math.abs(v) < 1e-9);
+  });
+  // 월별 상태: 미확인+합계≠1.00 → 빨강 / 확인+합계=1.00 → 노랑 / 그 외(입력만, 확인했지만 예외) → 흰색 (합계 0인 달 제외)
+  const st = Array.from({ length: M }, (_, j) => {
+    const t = s.B[j] + s.U[j] + s.E[j];
+    if (Math.abs(t) < 1e-9) return { none: true, t };
+    const exact = Math.round(t * 100) / 100 === 1, ok = p.ok ? p.ok[j] : 0;
+    return { t, exact, ok, red: !ok && !exact, yellow: ok === 1 && exact };
+  });
+  tb.querySelectorAll('td.c-m').forEach(td => {
+    const j = td.dataset.mj !== undefined ? +td.dataset.mj : (td.dataset.j !== undefined ? +td.dataset.j : -1);
+    if (j < 0) return;
+    const x = st[j];
+    td.classList.toggle('bad', !!x.red);
+    td.classList.toggle('yel', !!x.yellow && td.classList.contains('has'));
+    if (td.dataset.s) {
+      td.title = x.red ? `${j + 1}월 B+U+E 합계 ${x.t.toFixed(2)} (1.00이 아님) — 맨 위 ✓로 확인하면 흰색` : (x.none ? '' : `${j + 1}월 B+U+E 합계 ${x.t.toFixed(2)}${x.ok === 1 ? ' · 확인됨' : x.ok === 2 ? ' · 확인·저장 완료' : ''}`);
+    }
+    const btn = td.querySelector('.okbtn');
+    if (btn) {
+      btn.hidden = !!x.none;
+      btn.classList.toggle('on', x.ok === 1);
+      btn.title = x.none ? '' : (x.ok === 1 ? `${j + 1}월 확인됨 — 저장하면 흰색으로 돌아갑니다 (눌러서 해제)` : x.ok === 2 ? `${j + 1}월 확인·저장 완료 (다시 확인하려면 클릭)` : `${j + 1}월 확인 (합계 ${x.t.toFixed(2)})`);
+    }
+  });
+}
+
+function renderTeam() {
+  const mk = (title, ex) => {
+    const rows = [
+      ['b', 'Billable (B1+B2+B3) 합계'],
+      ['u', 'Util (U) 합계'],
+      ['e', '기타 (E) 합계'],
+      ['hc', '인원'],
+      ['rb', 'Billable 비율'],
+      ['ru', 'Util 비율'],
+      ['re', '기타 비율'],
+      ['rbu', '가동률 합계 (B + U)']
+    ];
+    return `<div class="team"><table><thead><tr><th class="lab">${title}</th>${Array.from({ length: M }, (_, j) => `<th class="w-m">${j + 1}월</th>`).join('')}</tr></thead><tbody>` +
+      rows.map(([k, lab]) => `<tr class="${k === 'rbu' ? 'tot' : ''}"><td class="lab">${lab}</td>` + Array.from({ length: M }, (_, j) => {
+        if (k === 'hc' && !ex) {
+          return `<td><input data-f="hc" data-j="${j}" inputmode="numeric" value="${S.headcount[j] ?? ''}" aria-label="${j + 1}월 인원"></td>`;
+        }
+        return `<td class="${['rb', 'ru', 're'].includes(k) ? 'pct ' : ''}" data-t="${ex ? 'ex' : 'all'}" data-k="${k}" data-j="${j}"></td>`;
+      }).join('') + '</tr>').join('') + '</tbody></table></div>';
+  };
+  const tName = currentTeamInfo().name;
+  $('#team').innerHTML = mk(`${tName} (전체)`, false) + (hasExTable(S) ? mk(`${tName} (팀장 제외)`, true) : '');
+  updateTeam();
+}
+
+function updateTeam() {
+  [['all', false], ['ex', true]].forEach(([id, ex]) => {
+    const c = teamCalc(ex);
+    document.querySelectorAll(`td[data-t="${id}"]`).forEach(td => {
+      const j = +td.dataset.j;
+      const k = td.dataset.k;
+      let txt = '', raw = 0;
+      if (k === 'b') raw = c.tot.B[j];
+      else if (k === 'u') raw = c.tot.U[j];
+      else if (k === 'e') raw = c.tot.E[j];
+
+      if (['b', 'u', 'e'].includes(k)) {
+        txt = raw.toFixed(2);
+      } else if (k === 'hc') {
+        txt = c.hc[j] === null ? '' : String(c.hc[j]);
+        raw = c.hc[j] || 0;
+      } else {
+        raw = { rb: c.rB, ru: c.rU, re: c.rE, rbu: c.rBU }[k][j];
+        txt = pc(raw);
+      }
+      td.textContent = txt;
+      td.classList.toggle('z', k !== 'hc' && Math.abs(raw) < 1e-9);
+    });
+  });
+}
+
+function updateDatalist() {
+  const names = [...new Set(S.people.flatMap(p => p.rows.map(r => r.proj.trim())).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ko'));
+  $('#projlist').innerHTML = names.map(n => `<option value="${esc(n)}">`).join('');
+}
+
+function projCatMap() {
+  const c = {};
+  S.people.forEach(p => p.rows.forEach(r => {
+    const k = r.proj.trim();
+    if (!k) return;
+    (c[k] = c[k] || {})[r.cat] = (c[k][r.cat] || 0) + 1;
+  }));
+  const out = {};
+  for (const k in c) out[k] = Object.entries(c[k]).sort((a, b) => b[1] - a[1])[0][0];
+  return out;
+}
+
+function applyFilter() {
+  const q = $('#q').value.trim().toLowerCase();
+  document.querySelectorAll('tbody.person').forEach(tb => {
+    const p = S.people.find(x => x.id === tb.dataset.p);
+    if (!p) return;
+    tb.hidden = !!q && !(p.name + ' ' + p.note + ' ' + p.rows.map(r => r.proj).join(' ')).toLowerCase().includes(q);
+  });
+}
+
+/* ---------- 상태 피드백 ---------- */
+let statusTimer = null;
+function notifySaved(msg = '현재 세션에 반영됨') {
+  const el = $('#status');
+  el.className = 'status ok';
+  el.textContent = msg;
+  clearTimeout(statusTimer);
+  statusTimer = setTimeout(() => {
+    el.textContent = '편집 가능 · 실시간 계산 중';
+  }, 1500);
+}
+
+/* ---------- 입력 및 이벤트 처리 ---------- */
+const XF = { IF: (c, a, b) => (c ? a : b), MIN: Math.min, MAX: Math.max, ROUND: (n, d = 0) => Math.round(n * 10 ** d) / 10 ** d, ABS: Math.abs };
+function evalExpr(s) {
+  if (!/^[0-9+\-*/().,\s<>=A-Za-z]+$/.test(s)) return NaN;
+  const ids = s.match(/[A-Za-z]+/g) || [];
+  if (ids.some(i => !(i.toUpperCase() in XF))) return NaN;
+  const names = Object.keys(XF);
+  const body = s.replace(/>=|<=|=/g, m => (m === '=' ? '==' : m)).replace(/[A-Za-z]+/g, m => m.toUpperCase());
+  try { return Function(...names, '"use strict";return (' + body + ')')(...names.map(n => XF[n])); } catch (e) { return NaN; }
+}
+function parseNum(s) {
+  s = s.trim().replace(/,/g, '');
+  if (s === '') return { ok: true, v: null, x: null };
+  if (/^-?(\d+\.?\d*|\.\d+)$/.test(s)) return { ok: true, v: Number(s), x: null };
+  const v = evalExpr(s.replace(/^=/, ''));
+  if (typeof v === 'number' && Number.isFinite(v)) return { ok: true, v: Math.round(v * 1e6) / 1e6, x: s.startsWith('=') ? s : '=' + s };
+  return { ok: false };
+}
+
+const ctx = el => {
+  const tb = el.closest('tbody.person');
+  const p = tb && S.people.find(x => x.id === tb.dataset.p);
+  const tr = el.closest('tr');
+  const r = p && tr && tr.dataset.r ? p.rows.find(x => x.id === tr.dataset.r) : null;
+  return { tb, p, r };
+};
+
+document.addEventListener('input', e => {
+  const el = e.target;
+  const f = el.dataset.f;
+  if (!f) return;
+
+  if (f === 'hc') {
+    const n = parseInt(el.value, 10);
+    S.headcount[+el.dataset.j] = el.value.trim() === '' ? null : (Number.isFinite(n) ? n : S.headcount[+el.dataset.j]);
+    updateTeam();
+    notifySaved();
+    return;
+  }
+
+  const { p, r } = ctx(el);
+  if (!p) return;
+
+  if (f === 'name') {
+    const i = el.value.indexOf('\n');
+    p.name = i < 0 ? el.value : el.value.slice(0, i);
+    p.note = i < 0 ? '' : el.value.slice(i + 1).replace(/^\n+/, '');
+    autoSize(el);
+  }
+  else if (f === 'proj' && r) r.proj = el.value;
+  else if (f === 'm' && r) {
+    const res = parseNum(el.value);
+    el.classList.toggle('bad', !res.ok);
+    if (!res.ok) return;
+    const jj = +el.dataset.j;
+    if (r.m[jj] !== res.v && p.ok) p.ok[jj] = 0;   // 값이 바뀌면 다시 확인 필요 (입력만 → 흰색)
+    r.m[jj] = res.v;
+    r.x = r.x || {};
+    if (res.x) r.x[jj] = res.x; else delete r.x[jj];
+    el.parentElement.classList.toggle('has', res.v !== null);
+    el.parentElement.classList.toggle('fx', !!res.x);
+    el.title = res.x || '';
+    updateSums(p.id);
+    updateTeam();
+  }
+  notifySaved();
+});
+
+document.addEventListener('change', e => {
+  const el = e.target;
+  const f = el.dataset.f;
+  if (!f) return;
+  const { p, r } = ctx(el);
+
+  if (f === 'pos' && p) {
+    p.pos = el.value;
+    el.dataset.c = el.value;
+    renderTeam();
+  } else if (f === 'status' && p) {
+    p.status = el.value;
+    el.dataset.c = el.value;
+    const tb = el.closest('tbody.person');
+    if (tb) tb.classList.toggle('is-resigned', p.status === '퇴사');
+    updateTeamBadge();
+    renderTeam();
+  } else if (f === 'pcat' && p) {
+    p.cat = el.value;
+    el.dataset.c = el.value;
+  } else if (f === 'rcat' && r) {
+    r.cat = el.value;
+    el.dataset.c = el.value;
+    updateSums(p.id);
+    updateTeam();
+  } else if (f === 'proj' && r) {
+    if (r.fresh) {
+      const c = projCatMap()[r.proj.trim()];
+      if (c) {
+        r.cat = c;
+        const s = el.closest('tr').querySelector('select');
+        s.value = c;
+        s.dataset.c = c;
+        updateSums(p.id);
+        updateTeam();
+      }
+    }
+    r.fresh = false;
+    updateDatalist();
+  } else if (f === 'm' && r) {
+    const res = parseNum(el.value);
+    el.value = res.ok ? f2(res.v) : f2(r.m[+el.dataset.j]);
+    el.classList.remove('bad');
+  } else return;
+
+  notifySaved();
+});
+
+document.addEventListener('focusin', e => {
+  const el = e.target;
+  if (el.dataset.f === 'm') {
+    const { r } = ctx(el);
+    const v = r && r.m[+el.dataset.j];
+    const x = r && r.x && r.x[+el.dataset.j];
+    el.value = x ? x : (typeof v === 'number' ? String(v) : '');
+    el.select();
+  } else if (el.dataset.f === 'hc') {
+    el.select();
+  }
+});
+
+document.addEventListener('focusout', e => {
+  const el = e.target;
+  if (el.dataset.f === 'm') {
+    const { r } = ctx(el);
+    const v = r && r.m[+el.dataset.j];
+    el.value = f2(v);
+    el.classList.remove('bad');
+  }
+});
+
+document.addEventListener('keydown', e => {
+  const el = e.target;
+  if (el.dataset.f !== 'm' && el.dataset.f !== 'hc') return;
+  if (!['Enter', 'ArrowDown', 'ArrowUp'].includes(e.key)) return;
+  const sel = `input[data-f="${el.dataset.f}"][data-j="${el.dataset.j}"]`;
+  const all = [...document.querySelectorAll(sel)].filter(x => !x.closest('tbody[hidden]'));
+  const i = all.indexOf(el);
+  const n = all[i + (e.key === 'ArrowUp' || (e.key === 'Enter' && e.shiftKey) ? -1 : 1)];
+  if (n) {
+    e.preventDefault();
+    n.focus();
+  }
+});
+
+function arm(btn, label) {
+  if (btn.classList.contains('armed')) return true;
+  btn.dataset.label = btn.textContent;
+  btn.textContent = label;
+  btn.classList.add('armed');
+  setTimeout(() => {
+    if (btn.isConnected && btn.classList.contains('armed')) {
+      btn.classList.remove('armed');
+      btn.textContent = btn.dataset.label;
+    }
+  }, 3000);
+  return false;
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (!b) return;
+  const act = b.dataset.act;
+  const { p, r } = ctx(b);
+
+  if (act === 'add-row' && p) {
+    const nr = { id: nid(), cat: 'B2', proj: '', m: Array(M).fill(null), fresh: true };
+    p.rows.push(nr);
+    render();
+    const inp = $(`tr[data-r="${nr.id}"] input[data-f="proj"]`);
+    if (inp) {
+      inp.focus();
+      inp.scrollIntoView({ block: 'nearest' });
+    }
+    notifySaved('프로젝트 행 추가됨');
+  } else if (act === 'del-row' && p && r) {
+    const hasData = r.proj.trim() || r.m.some(v => typeof v === 'number');
+    if (hasData && !arm(b, '삭제?')) return;
+    p.rows = p.rows.filter(x => x !== r);
+    render();
+    notifySaved('프로젝트 행 삭제됨');
+  } else if (act === 'ok-toggle' && p) {
+    const j = +b.dataset.j;
+    p.ok = p.ok || Array(M).fill(0);
+    p.ok[j] = p.ok[j] === 1 ? 0 : 1;
+    updateSums(p.id);
+    notifySaved(`${p.name || '인원'} ${j + 1}월 ${p.ok[j] === 1 ? '확인' : '확인 해제'}`);
+  } else if (act === 'ok-all' && p) {
+    const sm = sums(p);
+    const months = Array.from({ length: M }, (_, j) => j).filter(j => Math.abs(sm.B[j] + sm.U[j] + sm.E[j]) > 1e-9);
+    p.ok = p.ok || Array(M).fill(0);
+    const allOn = months.length > 0 && months.every(j => p.ok[j] === 1);
+    months.forEach(j => { p.ok[j] = allOn ? 0 : 1; });
+    updateSums(p.id);
+    notifySaved(`${p.name || '인원'} 입력 월 ${allOn ? '확인 해제' : '전체 확인'}`);
+  } else if (act === 'del-person' && p) {
+    if (!arm(b, '정말 삭제?')) return;
+    S.people = S.people.filter(x => x !== p);
+    render();
+    notifySaved(`${p.name || '인원'} 삭제됨`);
+  }
+});
+
+$('#confirmExact').addEventListener('click', () => {
+  let n = 0;
+  S.people.forEach(p => {
+    const sm = sums(p);
+    p.ok = p.ok || Array(M).fill(0);
+    for (let j = 0; j < M; j++) {
+      const t = sm.B[j] + sm.U[j] + sm.E[j];
+      if (Math.abs(t) > 1e-9 && Math.round(t * 100) / 100 === 1 && !p.ok[j]) { p.ok[j] = 1; n++; }
+    }
+    updateSums(p.id);
+  });
+  notifySaved(`합계 1.00인 월 ${n}건 확인 처리됨`);
+});
+
+/* ---------- 칸 색 직접 지정 (우클릭 / Shift+F10) ---------- */
+const CELL_COLORS = [['', '자동', 'transparent'], ['white', '흰색', 'var(--surface)'], ['yellow', '노랑', 'var(--filled)'], ['red', '빨강', 'var(--danger-soft)'],
+  ['green', '초록', 'color-mix(in srgb, #2e9e4f 30%, var(--surface))'], ['blue', '파랑', 'color-mix(in srgb, #2f7de1 28%, var(--surface))'],
+  ['orange', '주황', 'color-mix(in srgb, #f08a24 32%, var(--surface))'], ['purple', '보라', 'color-mix(in srgb, #8e55c9 26%, var(--surface))'],
+  ['gray', '회색', 'color-mix(in srgb, #7b8088 30%, var(--surface))']];
+const colorMenu = $('#colorMenu');
+let _cmTarget = null;
+$('#cmSwatches').innerHTML = CELL_COLORS.map(([k, n, bg]) => `<button type="button" data-cc="${k}" title="${n}" style="background:${bg}">${k === '' ? '자동' : ''}</button>`).join('');
+function closeColorMenu() { colorMenu.hidden = true; _cmTarget = null; }
+function paintCell(pp, rr, j, key) {
+  rr.c = rr.c || {};
+  if (key) rr.c[j] = key; else delete rr.c[j];
+  const td = document.querySelector(`td[data-cell="${pp.id}-${rr.id}-${j}"]`);
+  if (td) { if (key) td.dataset.cc = key; else td.removeAttribute('data-cc'); }
+}
+document.addEventListener('contextmenu', e => {
+  const td = e.target.closest && e.target.closest('td.c-m[data-cell]');
+  if (!td) return;
+  const { p, r } = ctx(td);
+  if (!p || !r) return;
+  e.preventDefault();
+  _cmTarget = { p, r, j: +td.dataset.mj };
+  colorMenu.hidden = false;
+  const w = colorMenu.offsetWidth, h = colorMenu.offsetHeight;
+  colorMenu.style.left = Math.max(4, Math.min(e.clientX || td.getBoundingClientRect().left, innerWidth - w - 8)) + 'px';
+  colorMenu.style.top = Math.max(4, Math.min(e.clientY || td.getBoundingClientRect().bottom, innerHeight - h - 8)) + 'px';
+});
+colorMenu.addEventListener('click', e => {
+  const b = e.target.closest('button[data-cc]'); if (!b || !_cmTarget) return;
+  const { p, r, j } = _cmTarget, key = b.dataset.cc;
+  const scope = (document.querySelector('input[name="cmScope"]:checked') || {}).value || 'cell';
+  if (scope === 'cell') paintCell(p, r, j, key);
+  else if (scope === 'row') for (let k = 0; k < M; k++) paintCell(p, r, k, key);
+  else p.rows.forEach(rr => paintCell(p, rr, j, key));
+  closeColorMenu();
+  notifySaved(key ? '칸 색 변경됨' : '칸 색 자동으로 되돌림');
+});
+document.addEventListener('mousedown', e => { if (!colorMenu.hidden && !colorMenu.contains(e.target)) closeColorMenu(); });
+document.addEventListener('scroll', closeColorMenu, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !colorMenu.hidden) closeColorMenu(); });
+
+$('#addPerson').addEventListener('click', () => {
+  const mkRow = (cat, proj) => ({ id: nid(), cat, proj, m: Array(M).fill(null) });
+  const p = {
+    id: nid(),
+    name: '',
+    note: '',
+    pos: '매니저',
+    status: '재직',
+    cat: 'B2',
+    rows: [
+      mkRow('U', '[ICT본부] 제안/견적/컨설팅 기술지원(2026년)'),
+      mkRow('E', '[기타] 주간보고, 일반회의 & 행사 (2026년)'),
+      mkRow('B3', '휴가/병가 (2026년)')
+    ]
+  };
+  S.people.push(p);
+  $('#q').value = '';
+  render();
+  const tb = $(`tbody[data-p="${p.id}"]`);
+  const inp = tb.querySelector('.in-name');
+  inp.focus();
+  tb.scrollIntoView({ block: 'nearest' });
+  notifySaved('새 인원 추가됨');
+});
+
+$('#teamTabs').addEventListener('click', e => {
+  const btn = e.target.closest('.tab-btn');
+  if (!btn || btn.dataset.team === currentTeamId) return;
+  switchTeam(btn.dataset.team);
+});
+
+$('#q').addEventListener('input', applyFilter);
+$('#goTeam').addEventListener('click', () => $('#teamTop').scrollIntoView({ behavior: 'smooth', block: 'start' }));
+$('#reset').addEventListener('click', e => {
+  if (!arm(e.currentTarget, '정말 되돌리기? (현재 팀 수정 내용 초기화)')) return;
+  TEAM_STATES[currentTeamId] = normalize(TEAM_DEFAULTS[currentTeamId] || EMPTY_TEAM());
+  S = TEAM_STATES[currentTeamId];
+  render();
+  notifySaved(`${currentTeamInfo().name} 초기값으로 복원됨`);
+});
+
+/* ---------- 합계 화면 (엑셀 'ICT사업본부' · '팀별' 시트) ---------- */
+const teamsOnly = () => TEAMS.filter(t => t.kind === 'team');
+function hqCalc(ex) {
+  const hc = Array(M).fill(0), B = Array(M).fill(0), U = Array(M).fill(0), E = Array(M).fill(0);
+  teamsOnly().forEach(t => {
+    const c = teamCalcFor(TEAM_STATES[t.id], t, ex);
+    for (let j = 0; j < M; j++) { hc[j] += c.hc[j] || 0; B[j] += c.tot.B[j]; U[j] += c.tot.U[j]; E[j] += c.tot.E[j]; }
+  });
+  const r = a => a.map((v, j) => (hc[j] > 0 ? v / hc[j] : 0));
+  const rB = r(B), rU = r(U), rE = r(E);
+  return { hc, rB, rU, rE, rBU: rB.map((v, j) => v + rU[j]) };
+}
+function periodStats(a) {
+  const av = (s, e) => a.slice(s, e).reduce((x, y) => x + y, 0) / (e - s);
+  const q1 = av(0, 3), q2 = av(3, 6), q3 = av(6, 9), q4 = av(9, 12);
+  return [q1, q2, (q1 + q2) / 2, q3, q4, (q3 + q4) / 2, av(0, 12)];
+}
+const zc = v => (Math.abs(v) < 1e-9 ? ' class="z"' : '');
+function renderHQ() {
+  const mk = (title, ex) => {
+    const c = hqCalc(ex);
+    const rows = [['인원', c.hc, v => String(v)], ['Billable', c.rB, pc], ['Util', c.rU, pc], ['기타', c.rE, pc], ['합계 (B+U)', c.rBU, pc]];
+    const main = `<div class="team"><table><thead><tr><th class="lab">${title}</th>${Array.from({ length: M }, (_, j) => `<th class="w-m">${j + 1}월</th>`).join('')}</tr></thead><tbody>` +
+      rows.map(([lab, arr, f], i) => `<tr class="${i === 4 ? 'tot' : ''}"><td class="lab">${lab}</td>${arr.map(v => `<td${i === 0 ? '' : zc(v)}>${f(v)}</td>`).join('')}</tr>`).join('') + '</tbody></table></div>';
+    const b = periodStats(c.rB), u = periodStats(c.rU), bu = b.map((v, i) => v + u[i]);
+    const per = `<div class="team"><table><thead><tr><th class="lab">구분</th>${['1분기', '2분기', '상반기', '3분기', '4분기', '하반기', '26년'].map(h => `<th class="w-m">${h}</th>`).join('')}</tr></thead><tbody>` +
+      [['Billable', b], ['Util', u], ['Billable + Util', bu]].map(([lab, arr], i) => `<tr class="${i === 2 ? 'tot' : ''}"><td class="lab">${lab}</td>${arr.map(v => `<td${zc(v)}>${pc(v)}</td>`).join('')}</tr>`).join('') + '</tbody></table></div>';
+    return `<div class="hqgrid">${main}${per}</div>`;
+  };
+  const H = esc(ORG.hq);
+  $('#viewHQ').innerHTML = `<h2>${H}</h2>${mk(H, false)}<h2>${H} (팀장 제외)</h2>${mk(H + ' (팀장 제외)', true)}
+    <p class="note">각 팀 탭에서 입력한 실적과 인원을 그대로 합산합니다. 비율은 본부 전체 인원 대비이며, 분기·반기·연간 값은 월별 비율의 평균입니다.</p>`;
+}
+function renderCmp() {
+  const order = cmpOrder();
+  const labs = ['Billable (B1+B2+B3) 합계', 'Util (U) 합계', '기타 (E) 합계', '인원', 'Billable', 'Util', '기타', '합계 (B + U)'];
+  const cell = (c, i, j) => {
+    const arr = [c.tot.B, c.tot.U, c.tot.E, c.hc, c.rB, c.rU, c.rE, c.rBU][i]; const v = arr[j];
+    if (i === 3) return v === null ? '' : String(v);
+    return i < 3 ? v.toFixed(2) : pc(v);
+  };
+  $('#viewCmp').innerHTML = order.map(id => {
+    const t = TEAMS.find(x => x.id === id), st = TEAM_STATES[id];
+    const all = teamCalcFor(st, t, false), ex = teamCalcFor(st, t, true);
+    return `<div class="team cmp"><table><thead><tr><th class="lab" rowspan="2">${esc(t.name)}</th>${Array.from({ length: M }, (_, j) => `<th colspan="2" class="mg">${j + 1}월</th>`).join('')}</tr>
+      <tr>${Array.from({ length: M }, () => '<th class="w-m sub2">팀장포함</th><th class="w-m sub2">팀장제외</th>').join('')}</tr></thead><tbody>` +
+      labs.map((lab, i) => `<tr class="${i === 7 ? 'tot' : ''}"><td class="lab">${lab}</td>` +
+        Array.from({ length: M }, (_, j) => `<td class="sepl">${cell(all, i, j)}</td><td>${cell(ex, i, j)}</td>`).join('') + '</tr>').join('') + '</tbody></table></div>';
+  }).join('') + '<p class="note">팀장 제외 값은 직위가 팀장인 인원의 실적과 인원 수를 뺀 값입니다.</p>';
+}
+
+/* ===================================================================
+   엑셀 업로드 및 공수 밀어넣기 엔진 (지능형 매칭 & 병합 셀 지원)
+   =================================================================== */
+
+let parsedWorkbook = null;
+let currentExcelFile = null;
+
+// 문자열 정규화 (공백 제거, 대소문자 통일)
+function cleanStr(s) {
+  return String(s || '').replace(/\s+/g, '').trim().toLowerCase();
+}
+
+// 프로젝트명 매칭을 위한 핵심 키 추출 (접두어 [운영], [구축] 등 및 괄호 연도 제거)
+function extractCoreProject(s) {
+  return String(s || '')
+    .replace(/\[.*?\]/g, '')       // [운영], [구축], [데이터라벨링] 등 제거
+    .replace(/\(.*?\)/g, '')       // (2025년), (2026년) 등 제거
+    .replace(/[^0-9a-zA-Z가-힣]/g, '') // 특수문자 제거
+    .toLowerCase();
+}
+
+// 프로젝트명 일치도 검사
+function isProjectMatch(p1, p2) {
+  const c1 = cleanStr(p1);
+  const c2 = cleanStr(p2);
+  if (c1 === c2) return true;
+  // 코어 키 비교 (접두사 [운영1],[운영2],[Util],[개발1] 등 & 연도 괄호 제거 후)
+  const core1 = extractCoreProject(p1);
+  const core2 = extractCoreProject(p2);
+  if (core1 && core2) {
+    if (core1 === core2) return true;
+    if (core1.includes(core2) || core2.includes(core1)) return true;
+    // 단어 순서가 다른 경우 대비: 정렬된 문자열 비교
+    // 예: "개인교육기타" ↔ "기타개인교육" 같은 케이스
+    const sorted1 = core1.split('').sort().join('');
+    const sorted2 = core2.split('').sort().join('');
+    if (sorted1 === sorted2 && core1.length >= 4) return true;
+    // 문자 단위 유사도 90% 이상이면 같은 프로젝트로 판단
+    if (strSimilarity(core1, core2) >= SIM_THRESHOLD) return true;
+  }
+  // 접두사([운영] 등)까지 포함한 전체 문자열도 90% 이상이면 동일 처리
+  if (c1 && c2 && strSimilarity(c1, c2) >= SIM_THRESHOLD) return true;
+  return false;
+}
+
+const SIM_THRESHOLD = 0.9;
+// 편집거리(Levenshtein) 기반 유사도: 1 - 거리 / 긴 쪽 길이
+function strSimilarity(a, b) {
+  if (a === b) return 1;
+  const n = a.length, m = b.length;
+  if (!n || !m) return 0;
+  let prev = Array.from({ length: m + 1 }, (_, j) => j);
+  for (let i = 1; i <= n; i++) {
+    const cur = [i];
+    for (let j = 1; j <= m; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    prev = cur;
+  }
+  return 1 - prev[m] / Math.max(n, m);
+}
+// 미리보기 표시용: 두 프로젝트명의 유사도(%)
+function projSimPct(p1, p2) {
+  const a = extractCoreProject(p1), b = extractCoreProject(p2);
+  const best = Math.max(strSimilarity(cleanStr(p1), cleanStr(p2)), a && b ? strSimilarity(a, b) : 0);
+  return Math.round(best * 100);
+}
+
+// 구분 자동 추정 (운영 -> B2, 구축 -> B1, Util -> U, 기타 -> E 등)
+function guessCatFromText(catStr, projStr) {
+  const t = (String(catStr || '') + ' ' + String(projStr || '')).toLowerCase();
+  if (t.includes('b1') || t.includes('구축') || t.includes('개발') || t.includes('신규')) return 'B1';
+  if (t.includes('b3') || t.includes('휴가') || t.includes('병가')) return 'B3';
+  if (t.includes('b2') || t.includes('운영') || t.includes('유지보수')) return 'B2';
+  if (t.includes('util') || t.includes('제안') || t.includes('견적') || t.includes('기술지원')) return 'U';
+  if (t.includes('기타') || t.includes('교육') || t.includes('회의')) return 'E';
+  return 'B2';
+}
+
+// 헤더 행에서 컬럼 위치 및 대상 월 감지
+function analyzeExcelColumns(rows) {
+  let headerRowIdx = -1;
+  let colName = -1;
+  let colProj = -1;
+  let colMm = -1;
+  let colCat = -1;
+  let detectedMonth = null;
+
+  for (let i = 0; i < Math.min(10, rows.length); i++) {
+    const row = rows[i] || [];
+    let foundName = -1, foundProj = -1, foundMm = -1, foundCat = -1;
+
+    row.forEach((cell, colIdx) => {
+      const txt = String(cell || '').trim();
+      const cl = cleanStr(txt);
+
+      // 이름 컬럼: 이름, 성명, 수행자, 담당자, 인원
+      if (['이름','성명','수행자','담당자','인원'].includes(cl)) foundName = colIdx;
+
+      // 프로젝트 컬럼: 프로젝트, 프로젝트명, 과제명, 업무명
+      if (foundProj === -1 && ['프로젝트명','프로젝트','과제명','업무명'].some(k => cl.includes(k))) foundProj = colIdx;
+
+      // 구분 컬럼
+      if (['구분','분류','유형'].includes(cl)) foundCat = colIdx;
+
+      // MM/공수 컬럼: "투입mm", "투입공수", "공수", "m/m", 실적 등
+      // 단, "개인별합계", "br합계" 같은 컬럼은 제외
+      const isMmCol = (
+        cl.includes('투입mm') || cl.includes('투입공수') ||
+        cl.includes('m/m') || cl.includes('실적') ||
+        (cl.includes('공수') && !cl.includes('br') && !cl.includes('ur'))
+      );
+      if (isMmCol && foundMm === -1) {
+        foundMm = colIdx;
+        // 월 감지: "8월" 같은 패턴
+        const mMatch = txt.match(/(\d+)\s*월/);
+        if (mMatch) detectedMonth = parseInt(mMatch[1], 10);
+      }
+    });
+
+    // 2행 헤더 처리: 1행에서 이름+프로젝트 찾고, 다음 행에서 "프로젝트별" 같은 MM 세부 헤더 찾기
+    if (foundName !== -1 && foundProj !== -1) {
+      colName = foundName;
+      colProj = foundProj;
+      if (foundCat !== -1) colCat = foundCat;
+      if (foundMm !== -1) {
+        colMm = foundMm;
+        headerRowIdx = i;
+        break;
+      }
+      // MM 컬럼을 아직 못 찾았으면 다음 행도 확인 (2행 헤더 대응)
+      if (i + 1 < rows.length) {
+        const nextRow = rows[i + 1] || [];
+        nextRow.forEach((cell, colIdx) => {
+          const txt2 = String(cell || '').trim();
+          const cl2 = cleanStr(txt2);
+          // "프로젝트별" 혹은 숫자가 많이 나오는 컬럼
+          if (colMm === -1 && (cl2 === '프로젝트별' || cl2.includes('투입') || cl2.includes('mm') || cl2.includes('공수'))) {
+            colMm = colIdx;
+          }
+        });
+        // 그래도 없으면 숫자형 데이터가 많은 컬럼 추정 (col 4~6 사이)
+        if (colMm === -1) {
+          // 엑셀 양식 기본: 이름(0), 직위(1), 등급(2), 프로젝트(3), 근무시간(4), 투입MM(5)
+          // colProj 다음다음 컬럼을 MM으로 추정
+          colMm = colProj + 2;
+        }
+        headerRowIdx = i;
+        break;
+      }
+    }
+
+    if (foundName !== -1 && foundProj !== -1 && foundMm !== -1) {
+      colName = foundName; colProj = foundProj; colMm = foundMm;
+      if (foundCat !== -1) colCat = foundCat;
+      headerRowIdx = i;
+      break;
+    }
+  }
+
+  return { headerRowIdx, colName, colProj, colMm, colCat, detectedMonth };
+}
+
+// ---------- 엑셀 업로드: 설정(팀/월) → 미리보기(검토) → 입력하기 ----------
+let _plan = null;        // 미리보기 결과 (입력하기 전까지 데이터 미변경)
+let _pvFilter = 'all';
+let _step = 'file';
+
+function setStep(step) {
+  _step = step;
+  $('#stepFileSelect').style.display = step === 'file' ? 'block' : 'none';
+  $('#stepOptions').style.display = step === 'options' ? 'block' : 'none';
+  $('#stepResult').style.display = step === 'preview' ? 'block' : 'none';
+  $('.modal-card', modalUpload).classList.toggle('wide', step === 'preview');
+  $('#btnBackOptions').style.display = step === 'preview' ? 'inline-flex' : 'none';
+  $('#btnPreviewExcel').style.display = step === 'options' ? 'inline-flex' : 'none';
+  $('#btnApplyExcel').style.display = step === 'preview' ? 'inline-flex' : 'none';
+  $('#btnCancelModal').textContent = step === 'preview' ? '취소' : '닫기';
+  refreshOptionButtons();
+}
+
+function refreshOptionButtons() {
+  const ok = !!parsedWorkbook && !!getSelectedMonth() && !!$('#selTargetTeam').value;
+  $('#btnPreviewExcel').disabled = !ok;
+}
+
+function fillTeamSelect() {
+  const sel = $('#selTargetTeam');
+  const teams = TEAMS.filter(t => t.kind === 'team');
+  const cur = currentTeamInfo();
+  const def = cur && cur.kind === 'team' ? cur.id : '';
+  sel.innerHTML = (def ? '' : '<option value="">팀을 선택하세요</option>') +
+    teams.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('') +
+    '<option value="__all">전체 팀 (이름으로 자동 검색)</option>';
+  sel.value = def || '';
+}
+
+// 엑셀 파일 로드 처리
+function handleExcelFile(file) {
+  if (!file) return;
+  currentExcelFile = file;
+  $('#uploadFileName').textContent = `${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = new Uint8Array(e.target.result);
+      if (typeof XLSX === 'undefined') {
+        alert('엑셀 파싱 라이브러리를 불러오는 중입니다. 잠시 후 다시 시도해주세요.');
+        return;
+      }
+      parsedWorkbook = XLSX.read(data, { type: 'array' });
+      const selSheet = $('#selSheet');
+      selSheet.innerHTML = parsedWorkbook.SheetNames.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+      selSheet.onchange = updateDetectedMonth;
+      updateDetectedMonth();
+      setStep('options');
+    } catch (err) {
+      console.error(err);
+      alert('엑셀 파일을 읽는 도중 오류가 발생했습니다: ' + err.message);
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function updateDetectedMonth() {
+  if (!parsedWorkbook) return;
+  const ws = parsedWorkbook.Sheets[$('#selSheet').value];
+  if (!ws) return;
+  const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+  const info = analyzeExcelColumns(rows);
+  const hintEl = $('#monthAutoHint');
+  document.querySelectorAll('.month-btn').forEach(b => b.classList.remove('auto-detected'));
+  if (info.detectedMonth && info.detectedMonth >= 1 && info.detectedMonth <= 12) {
+    setSelectedMonth(info.detectedMonth);
+    const autoBtn = document.querySelector(`.month-btn[data-m="${info.detectedMonth}"]`);
+    if (autoBtn) autoBtn.classList.add('auto-detected');
+    if (hintEl) hintEl.textContent = `헤더에서 ${info.detectedMonth}월 자동 감지됨 (변경 가능)`;
+  } else {
+    setSelectedMonth(null);
+    if (hintEl) hintEl.textContent = '월을 직접 선택해주세요';
+  }
+  refreshOptionButtons();
+}
+
+// 선택된 월 관리 (전역)
+let _selectedMonth = null;
+function setSelectedMonth(m) {
+  _selectedMonth = m;
+  document.querySelectorAll('.month-btn').forEach(b => b.classList.toggle('active', parseInt(b.dataset.m) === m));
+}
+function getSelectedMonth() { return _selectedMonth; }
+
+document.querySelectorAll('.month-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.month-btn').forEach(b => b.classList.remove('auto-detected'));
+    setSelectedMonth(parseInt(btn.dataset.m));
+    const hintEl = $('#monthAutoHint');
+    if (hintEl) hintEl.textContent = `${btn.dataset.m}월 선택됨`;
+    refreshOptionButtons();
+  });
+});
+$('#selTargetTeam').addEventListener('change', refreshOptionButtons);
+
+// 1단계: 엑셀을 분석해 "입력 계획"만 만든다 (데이터는 건드리지 않음)
+function buildPlan() {
+  const ws = parsedWorkbook.Sheets[$('#selSheet').value];
+  if (!ws) return null;
+  const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+  const colInfo = analyzeExcelColumns(rows);
+  if (colInfo.headerRowIdx === -1 || colInfo.colName === -1 || colInfo.colProj === -1 || colInfo.colMm === -1) {
+    alert('엑셀에서 [수행자/이름], [프로젝트명], [투입공수] 컬럼을 모두 찾을 수 없습니다. 컬럼 헤더를 확인해주세요.');
+    return null;
+  }
+  const monthIdx = getSelectedMonth() - 1;
+  const teamSel = $('#selTargetTeam').value;
+  const autoAdd = $('#chkAutoAddProject').checked;
+  const overwrite = $('#chkOverwrite').checked;
+  const teams = teamSel === '__all' ? TEAMS.filter(t => t.kind === 'team') : TEAMS.filter(t => t.id === teamSel);
+
+  const items = [];
+  const pendingRows = new Map();   // person -> [새로 만들 행]
+  const planned = new Map();       // row -> 이 업로드에서 이미 예정된 값
+  let lastName = '', lastProj = '', lastCat = '';
+
+  for (let rIdx = colInfo.headerRowIdx + 1; rIdx < rows.length; rIdx++) {
+    const row = rows[rIdx] || [];
+    const rawProj = String(row[colInfo.colProj] || '').trim();
+    const rawName = String(row[colInfo.colName] || '').trim();
+    const rawMm = row[colInfo.colMm];
+    const rawCat = colInfo.colCat !== -1 ? String(row[colInfo.colCat] || '').trim() : '';
+    if (rawName) lastName = rawName;
+    if (rawProj) { lastProj = rawProj; if (rawCat) lastCat = rawCat; }
+    const proj = rawProj || lastProj;
+    const name = lastName;
+    let mm = null;
+    if (rawMm !== '' && rawMm !== null && rawMm !== undefined) {
+      const v = parseFloat(String(rawMm).replace(/,/g, ''));
+      if (!isNaN(v)) mm = v;
+    }
+    if (!name || !proj || mm === null) continue;
+
+    const cn = cleanStr(name);
+    let person = null, team = null;
+    for (const t of teams) {
+      const st = TEAM_STATES[t.id]; if (!st) continue;
+      const found = st.people.find(p => cleanStr(p.name) === cn) ||
+                    st.people.find(p => { const c = cleanStr(p.name); return c && (c.includes(cn) || cn.includes(c)); });
+      if (found) { person = found; team = t; break; }
+    }
+    const base = { excelRow: rIdx + 1, teamName: team ? team.name : '-', person: person ? person.name : name, proj, val: mm, enabled: true };
+    if (!person) { items.push({ ...base, status: 'skip', msg: '선택한 팀에서 해당 인원을 찾을 수 없습니다.' }); continue; }
+
+    const pend = pendingRows.get(person) || [];
+    let target = person.rows.find(r => isProjectMatch(r.proj, proj)) || pend.find(r => isProjectMatch(r.proj, proj));
+    let isNew = false;
+    if (!target) {
+      if (!autoAdd) { items.push({ ...base, status: 'skip', msg: "일치하는 프로젝트가 없고 '새 행 자동 추가'가 꺼져 있습니다." }); continue; }
+      // 다른 인원이 이미 같은 프로젝트를 하고 있으면 그 프로젝트명/구분으로 통일
+      let ref = null, refOwner = null;
+      const order = [team, ...TEAMS.filter(t => t.kind === 'team' && t !== team)];
+      outer: for (const t of order) {
+        const st = TEAM_STATES[t.id]; if (!st) continue;
+        for (const q of st.people) {
+          if (q === person) continue;
+          const hit = q.rows.find(r => isProjectMatch(r.proj, proj)) || (pendingRows.get(q) || []).find(r => isProjectMatch(r.proj, proj));
+          if (hit) { ref = hit; refOwner = q; break outer; }
+        }
+      }
+      target = { id: nid(), cat: ref ? ref.cat : guessCatFromText(lastCat, proj), proj: ref ? ref.proj : proj, m: Array(M).fill(null), x: {} };
+      if (ref) { target._refName = refOwner.name; }
+      pend.push(target); pendingRows.set(person, pend);
+      isNew = true;
+    }
+    const prev = planned.has(target) ? planned.get(target) : target.m[monthIdx];
+    const prevExpr = !isNew && target.x && target.x[monthIdx] ? target.x[monthIdx] : null;
+    if (!isNew && prev !== null && prev !== undefined && !overwrite) {
+      items.push({ ...base, person: person.name, status: 'skip', cat: target.cat, prev, msg: `기존 공수(${prev})가 있어 덮어쓰지 않습니다.` });
+      continue;
+    }
+    planned.set(target, mm);
+    const dup = planned.size && items.some(i => i.target === target && i.status !== 'skip');
+    items.push({
+      ...base, person: person.name, proj: isNew ? target.proj : base.proj, status: isNew ? 'newrow' : 'success', cat: target.cat, prev: isNew ? null : prev,
+      prevExpr, target, owner: person, isNew,
+      msg: isNew ? (target._refName ? `새 행 추가 · ${target._refName}님의 프로젝트명으로 표기` : '새 프로젝트 행 추가') : ((cleanStr(target.proj) !== cleanStr(proj) ? `프로젝트명 유사 매칭(${projSimPct(target.proj, proj)}%) · ` : '') + (dup ? '엑셀 내 중복 행: 마지막 값 적용' : (prev !== null && prev !== undefined ? '기존 값 덮어쓰기' : '빈 칸에 입력')))
+    });
+  }
+  const teamLabel = teamSel === '__all' ? '전체 팀' : (teams[0] ? teams[0].name : '');
+  return { items, monthIdx, teamLabel, fileName: currentExcelFile ? currentExcelFile.name : '', sheet: $('#selSheet').value };
+}
+
+const fmtN = v => (v === null || v === undefined || v === '') ? '–' : (typeof v === 'number' ? (Math.round(v * 100) / 100).toString() : esc(v));
+
+function renderPreview() {
+  const plan = _plan; if (!plan) return;
+  const it = plan.items;
+  const cnt = k => it.filter(i => i.status === k).length;
+  $('#pvContext').innerHTML = `📄 <strong>${esc(plan.fileName)}</strong> (${esc(plan.sheet)}) → <strong>${esc(plan.teamLabel)}</strong> · <strong>${plan.monthIdx + 1}월</strong> 에 입력 예정`;
+  $('#badgeMatchCount').textContent = `매칭 성공: ${cnt('success')}건`;
+  $('#badgeNewRowCount').textContent = `새 행 추가: ${cnt('newrow')}건`;
+  $('#badgeSkipCount').textContent = `미반영/스킵: ${cnt('skip')}건`;
+  const label = { success: '매칭', newrow: '새 행', skip: '스킵' };
+  $('#pvBody').innerHTML = it.map((i, idx) => {
+    const hidden = _pvFilter !== 'all' && i.status !== _pvFilter;
+    return `<tr class="${i.status}${i.status !== 'skip' && !i.enabled ? ' off' : ''}" data-i="${idx}" ${hidden ? 'hidden' : ''}>
+      <td>${i.status === 'skip' ? '' : `<input type="checkbox" class="pvChk" data-i="${idx}" ${i.enabled ? 'checked' : ''} aria-label="입력 포함">`}</td>
+      <td><span class="pv-tag ${i.status}">${label[i.status]}</span></td>
+      <td>${esc(i.teamName)}</td><td>${esc(i.person)}</td><td>${esc(i.proj)}</td><td>${esc(i.cat || '')}</td>
+      <td class="num">${i.prevExpr ? esc(i.prevExpr) + ' → ' : ''}${fmtN(i.prev)}</td>
+      <td class="num"><strong>${i.status === 'skip' ? '–' : fmtN(i.val)}</strong></td>
+      <td style="color:var(--muted)">${esc(i.msg)}</td></tr>`;
+  }).join('') || '<tr><td colspan="9" style="padding:16px; text-align:center; color:var(--muted);">읽어온 데이터가 없습니다.</td></tr>';
+  document.querySelectorAll('#pvFilter button').forEach(b => b.classList.toggle('active', b.dataset.f === _pvFilter));
+  updateApplyButton();
+}
+
+function updateApplyButton() {
+  const n = _plan ? _plan.items.filter(i => i.status !== 'skip' && i.enabled).length : 0;
+  const b = $('#btnApplyExcel');
+  b.textContent = `입력하기 (${n}건)`;
+  b.disabled = n === 0;
+  const act = _plan ? _plan.items.filter(i => i.status !== 'skip') : [];
+  $('#pvAll').checked = act.length > 0 && act.every(i => i.enabled);
+}
+
+// 2단계: 검토가 끝난 계획만 실제 데이터에 반영
+function commitPlan() {
+  if (!_plan) return;
+  const idx = _plan.monthIdx;
+  let n = 0;
+  for (const i of _plan.items) {
+    if (i.status === 'skip' || !i.enabled) continue;
+    if (i.isNew && !i.owner.rows.includes(i.target)) { delete i.target._refName; i.owner.rows.push(i.target); }
+    i.target.m[idx] = i.val;
+    if (i.owner && i.owner.ok) i.owner.ok[idx] = 0;
+    if (i.target.x) delete i.target.x[idx];
+    n++;
+  }
+  const teamSel = $('#selTargetTeam').value;
+  const msg = `${_plan.teamLabel} ${idx + 1}월 공수 ${n}건 입력 완료`;
+  closeModal();
+  if (teamSel !== '__all' && TEAMS.some(t => t.id === teamSel && t.kind === 'team')) switchTeam(teamSel);
+  else { render(); updateTeam(); }
+  notifySaved(msg);
+}
+
+/* ---------- 모달 열기/닫기 제어 ---------- */
+const modalUpload = $('#modalUpload');
+
+function resetUploadState() {
+  $('#fileExcelInput').value = '';
+  parsedWorkbook = null; currentExcelFile = null; _plan = null; _pvFilter = 'all';
+  _selectedMonth = null;
+  document.querySelectorAll('.month-btn').forEach(b => b.classList.remove('active', 'auto-detected'));
+  const h = $('#monthAutoHint'); if (h) h.textContent = '';
+  fillTeamSelect();
+  setStep('file');
+}
+
+function openModal() {
+  resetUploadState();
+  modalUpload.style.display = 'flex';
+  modalUpload.removeAttribute('hidden');
+  modalUpload.classList.remove('hidden');
+}
+
+function closeModal() {
+  modalUpload.style.display = 'none';
+  modalUpload.setAttribute('hidden', '');
+  modalUpload.classList.add('hidden');
+  resetUploadState();
+}
+
+function resetToSelectFile() {
+  const team = $('#selTargetTeam').value;
+  resetUploadState();
+  if ([...$('#selTargetTeam').options].some(o => o.value === team)) $('#selTargetTeam').value = team;
+}
+
+$('#btnUploadExcel').addEventListener('click', openModal);
+$('#btnSelectFile').addEventListener('click', () => $('#fileExcelInput').click());
+$('#btnChangeFile').addEventListener('click', () => { resetToSelectFile(); $('#fileExcelInput').click(); });
+$('#fileExcelInput').addEventListener('change', e => {
+  if (e.target.files && e.target.files[0]) handleExcelFile(e.target.files[0]);
+});
+
+const dropZone = $('#dropZone');
+dropZone.addEventListener('click', e => { if (e.target !== $('#btnSelectFile')) $('#fileExcelInput').click(); });
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('dragover');
+  if (e.dataTransfer.files && e.dataTransfer.files[0]) handleExcelFile(e.dataTransfer.files[0]);
+});
+
+$('#btnCloseModal').addEventListener('click', closeModal);
+$('#btnCancelModal').addEventListener('click', closeModal);
+modalUpload.addEventListener('click', e => { if (e.target === modalUpload) closeModal(); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && modalUpload.style.display !== 'none' && !modalUpload.hidden) closeModal();
+});
+
+// 미리보기 / 설정으로 / 입력하기
+$('#btnPreviewExcel').addEventListener('click', () => {
+  const plan = buildPlan();
+  if (!plan) return;
+  _plan = plan; _pvFilter = 'all';
+  setStep('preview');
+  renderPreview();
+});
+$('#btnBackOptions').addEventListener('click', () => { _plan = null; setStep('options'); });
+$('#btnApplyExcel').addEventListener('click', commitPlan);
+$('#pvFilter').addEventListener('click', e => {
+  const b = e.target.closest('button[data-f]'); if (!b) return;
+  _pvFilter = b.dataset.f; renderPreview();
+});
+$('#pvBody').addEventListener('change', e => {
+  const c = e.target.closest('.pvChk'); if (!c || !_plan) return;
+  _plan.items[+c.dataset.i].enabled = c.checked;
+  c.closest('tr').classList.toggle('off', !c.checked);
+  updateApplyButton();
+});
+$('#pvAll').addEventListener('change', e => {
+  if (!_plan) return;
+  _plan.items.forEach(i => { if (i.status !== 'skip') i.enabled = e.target.checked; });
+  renderPreview();
+});
+
+/* ===================================================================
+   저장하기 · 저장 이력(되돌리기) · 엑셀 다운로드
+   =================================================================== */
+const SNAP_MAX = 50;
+const pad2 = n => String(n).padStart(2, '0');
+const fmtTs = ts => { const d = new Date(ts); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`; };
+const fmtTsShort = ts => { const d = new Date(ts); return `${pad2(d.getMonth() + 1)}/${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
+
+// 데이터 압축 (db 문서 크기 절약)
+async function packStr(str) {
+  try {
+    if (typeof CompressionStream === 'undefined') throw 0;
+    const buf = new Uint8Array(await new Response(new Blob([str]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
+    let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
+    return { enc: 'gz', data: btoa(bin) };
+  } catch (e) { return { enc: 'raw', data: str }; }
+}
+async function unpackStr(enc, data) {
+  if (enc !== 'gz') return data;
+  const bin = atob(data); const u = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  return await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+}
+
+// 저장소: 공유 DB(아티팩트) → 브라우저 localStorage → 메모리 순으로 사용
+const Store = {
+  mode: 'memory', db: null, mem: [],
+  LS: 'ict_snapshots_v1',
+  baseId: null,   // 서버 모드: 이 화면이 마지막으로 불러오거나 저장한 이력 id (동시 수정 감지용)
+  async api(path, opt) {
+    const r = await fetch(path, Object.assign({ credentials: 'same-origin', headers: { 'Content-Type': 'application/json' } }, opt));
+    let body = null; try { body = await r.json(); } catch (e) {}
+    if (!r.ok) { const err = new Error((body && body.error) || ('서버 오류 ' + r.status)); err.status = r.status; err.body = body; throw err; }
+    return body;
+  },
+  async init() {
+    if (location.protocol === 'http:' || location.protocol === 'https:') {
+      try { const r = await fetch('/api/ping', { credentials: 'same-origin' }); if (r.ok && (await r.json()).ict) { this.mode = 'server'; return; } } catch (e) {}
+    }
+    try {
+      if (window.claude && typeof window.claude.use === 'function') {
+        const db = await window.claude.use('db');
+        if (db) { this.db = db; this.mode = 'db'; return; }
+      }
+    } catch (e) { console.warn('db unavailable', e); }
+    try { localStorage.setItem('__t', '1'); localStorage.removeItem('__t'); this.mode = 'local'; } catch (e) { this.mode = 'memory'; }
+  },
+  modeText() {
+    return this.mode === 'server' ? '저장 위치: 회사 서버 — 접속한 모든 사람이 같은 데이터와 저장 이력을 공유합니다'
+      : this.mode === 'db' ? '저장 위치: 이 페이지의 공유 저장소 (페이지를 새로 열어도 유지되고, 접근 권한이 있는 사람과 공유됩니다)'
+      : this.mode === 'local' ? '저장 위치: 이 브라우저(localStorage) — 같은 브라우저에서만 보입니다'
+      : '저장 위치: 임시 메모리 — 새로고침하면 사라집니다 (엑셀 다운로드로 별도 보관하세요)';
+  },
+  _lsRead() { try { return JSON.parse(localStorage.getItem(this.LS) || '[]'); } catch (e) { return []; } },
+  async list() {
+    if (this.mode === 'server') return (await this.api('/api/snapshots')).list;
+    if (this.mode === 'db') {
+      const q = await this.db.collection('snapshots').orderBy('ts', 'desc').limit(SNAP_MAX + 5).get();
+      return q.docs.map(d => ({ id: d.id, ...d.data() }));
+    }
+    const arr = this.mode === 'local' ? this._lsRead() : this.mem;
+    return arr.map(({ data, ...m }) => m).sort((a, b) => b.ts - a.ts);
+  },
+  async load(id) {
+    if (this.mode === 'server') { const r = await this.api('/api/snapshots/' + encodeURIComponent(id)); return unpackStr(r.enc, r.data); }
+    if (this.mode === 'db') {
+      const [m, d] = await Promise.all([this.db.doc('snapshots/' + id).get(), this.db.doc('snapshotData/' + id).get()]);
+      if (!m.exists || !d.exists) throw new Error('저장본을 찾을 수 없습니다');
+      return unpackStr(m.data().enc, d.data().data);
+    }
+    const arr = this.mode === 'local' ? this._lsRead() : this.mem;
+    const it = arr.find(x => x.id === id); if (!it) throw new Error('저장본을 찾을 수 없습니다');
+    return unpackStr(it.enc, it.data);
+  },
+  async add(meta, json) {
+    const id = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const pk = await packStr(json);
+    const m = { ts: Date.now(), enc: pk.enc, ...meta };
+    if (this.mode === 'server') {
+      let force = false;
+      for (;;) {
+        try {
+          const r = await this.api('/api/snapshots', { method: 'POST', body: JSON.stringify({ meta, enc: pk.enc, data: pk.data, base: this.baseId, force }) });
+          this.baseId = r.id; return r.id;
+        } catch (e) {
+          if (e.status === 409 && !force) {
+            const l = e.body && e.body.latest || {};
+            if (!confirm(`다른 사람이 먼저 저장했습니다.\n(${l.ts ? fmtTs(l.ts) : ''} ${l.who ? l.who + ' · ' : ''}${l.label || ''})\n\n그대로 저장하면 그 사람의 변경이 최신본에서 빠집니다 (이력에는 남아 있어 되돌릴 수 있어요).\n계속 저장할까요?`)) throw new Error('저장을 취소했습니다. [🕘 저장 이력]에서 최신본을 확인해 주세요.');
+            force = true; continue;
+          }
+          throw e;
+        }
+      }
+    }
+    if (this.mode === 'db') {
+      await this.db.doc('snapshotData/' + id).set({ data: pk.data });
+      await this.db.doc('snapshots/' + id).set(m);
+      const all = await this.list();
+      for (const o of all.slice(SNAP_MAX)) await this.remove(o.id);
+    } else {
+      const arr = (this.mode === 'local' ? this._lsRead() : this.mem).slice();
+      arr.push({ id, ...m, data: pk.data });
+      arr.sort((a, b) => b.ts - a.ts);
+      const keep = arr.slice(0, SNAP_MAX);
+      if (this.mode === 'local') {
+        try { localStorage.setItem(this.LS, JSON.stringify(keep)); }
+        catch (e) { throw new Error('브라우저 저장 공간이 부족합니다. 이력을 삭제하거나 엑셀로 내려받아 보관하세요.'); }
+      } else this.mem = keep;
+    }
+    return id;
+  },
+  async remove(id) {
+    if (this.mode === 'server') { await this.api('/api/snapshots/' + encodeURIComponent(id), { method: 'DELETE' }); return; }
+    if (this.mode === 'db') {
+      await this.db.doc('snapshots/' + id).delete();
+      await this.db.doc('snapshotData/' + id).delete();
+    } else if (this.mode === 'local') {
+      localStorage.setItem(this.LS, JSON.stringify(this._lsRead().filter(x => x.id !== id)));
+    } else this.mem = this.mem.filter(x => x.id !== id);
+  }
+};
+
+const curJson = () => JSON.stringify({ v: 2, s: TEAM_STATES, o: ORG });
+let lastSavedJson = null;
+let lastSavedTs = null;
+let latestSnapId = null;
+
+function snapStat() {
+  let people = 0, rows = 0, cells = 0;
+  for (const id in TEAM_STATES) TEAM_STATES[id].people.forEach(p => { people++; p.rows.forEach(r => { rows++; r.m.forEach(v => { if (typeof v === 'number') cells++; }); }); });
+  return { people, rows, cells };
+}
+
+function isDirty() { return lastSavedJson !== null && curJson() !== lastSavedJson; }
+function updateSaveChip() {
+  const el = $('#saveChip'); if (!el) return;
+  if (isDirty()) { el.textContent = '● 저장되지 않은 변경'; el.className = 'save-chip dirty'; }
+  else if (lastSavedTs) { el.textContent = `✔ 저장됨 ${fmtTsShort(lastSavedTs)}`; el.className = 'save-chip'; }
+  else { el.textContent = '저장 이력 없음'; el.className = 'save-chip'; }
+}
+let _dirtyTimer = null;
+function schedDirtyCheck() { clearTimeout(_dirtyTimer); _dirtyTimer = setTimeout(updateSaveChip, 350); }
+['input', 'change', 'click', 'keyup'].forEach(ev => document.addEventListener(ev, schedDirtyCheck, true));
+window.addEventListener('beforeunload', e => { if (isDirty()) { e.preventDefault(); e.returnValue = ''; } });
+
+async function saveSnapshot(label) {
+  // 저장하면 '확인(✓)' 상태는 저장 완료(2)로 바뀌어 ✓ 표시가 풀리고 칸이 다시 흰색으로 돌아감
+  const settled = [];
+  for (const id in TEAM_STATES) TEAM_STATES[id].people.forEach(p => { if (p.ok) p.ok.forEach((v, j) => { if (v === 1) { p.ok[j] = 2; settled.push([p, j]); } }); });
+  const json = curJson();
+  try { await Store.add({ label: label || '', stat: snapStat() }, json); }
+  catch (e) { settled.forEach(([p, j]) => { p.ok[j] = 1; }); throw e; }
+  const cur = TEAMS.find(t => t.id === currentTeamId);
+  if (cur && cur.kind === 'team' && S) S.people.forEach(p => updateSums(p.id));
+  lastSavedJson = json; lastSavedTs = Date.now();
+  updateSaveChip();
+}
+
+function applyStates(raw) {
+  const obj = raw && raw.v === 2 ? raw.s : raw;           // v2: 팀 데이터 + 본부/팀 이름, 이전 형식: 팀 데이터만
+  if (raw && raw.v === 2 && raw.o) { ORG.hq = raw.o.hq || ORG.hq; ORG.names = Object.assign({}, raw.o.names); ORG.custom = (raw.o.custom || []).map(c => ({ id: c.id, name: c.name })); }
+  applyOrg();
+  TEAMS.filter(t => t.kind === 'team').forEach(t => { if (obj[t.id]) TEAM_STATES[t.id] = normalize(obj[t.id]); });
+  if (!TEAMS.some(t => t.id === currentTeamId)) currentTeamId = 'sum';
+  if (TEAM_STATES[currentTeamId]) S = TEAM_STATES[currentTeamId];
+  switchTeam(currentTeamId);
+}
+
+// ----- 저장하기
+const modalSave = $('#modalSave'), modalHistory = $('#modalHistory');
+const showModal = m => { m.style.display = 'flex'; m.removeAttribute('hidden'); m.classList.remove('hidden'); };
+const hideModal = m => { m.style.display = 'none'; m.setAttribute('hidden', ''); m.classList.add('hidden'); };
+const modalOpen = m => m.style.display !== 'none' && !m.hidden;
+
+$('#btnSave').addEventListener('click', () => { $('#saveMemo').value = ''; showModal(modalSave); setTimeout(() => $('#saveMemo').focus(), 30); });
+async function doSave() {
+  const btn = $('#btnSaveOk'); btn.disabled = true;
+  try {
+    await saveSnapshot($('#saveMemo').value.trim());
+    hideModal(modalSave);
+    notifySaved('저장 완료 · 이력에 기록됨');
+  } catch (e) {
+    alert('저장하지 못했습니다: ' + (e && e.message ? e.message : e) + (e && e.code === 'invalid_argument' ? '\n(이 페이지에 데이터를 저장할 권한이 없을 수 있습니다)' : ''));
+  } finally { btn.disabled = false; }
+}
+$('#btnSaveOk').addEventListener('click', doSave);
+$('#saveMemo').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doSave(); } });
+$('#btnSaveCancel').addEventListener('click', () => hideModal(modalSave));
+$('#btnSaveClose').addEventListener('click', () => hideModal(modalSave));
+modalSave.addEventListener('click', e => { if (e.target === modalSave) hideModal(modalSave); });
+
+// ----- 저장 이력 / 되돌리기
+async function renderHistory() {
+  $('#histNote').textContent = Store.modeText();
+  const box = $('#histList');
+  box.innerHTML = '<div style="padding:16px; text-align:center; color:var(--muted);">불러오는 중…</div>';
+  let list = [];
+  try { list = await Store.list(); } catch (e) { box.innerHTML = `<div style="padding:16px; color:var(--danger);">이력을 불러오지 못했습니다: ${esc(e.message || e)}</div>`; return; }
+  latestSnapId = list[0] ? list[0].id : null;
+  box.innerHTML = list.length ? list.map((o, i) => `<div class="hist-item" data-id="${esc(o.id)}">
+      <div class="hist-main">
+        <div><span class="hist-time">${fmtTs(o.ts)}</span>${i === 0 ? '<span class="hist-cur">최신</span>' : ''}</div>
+        <div class="hist-sub">${o.label ? esc(o.label) + ' · ' : ''}인원 ${o.stat ? o.stat.people : '-'}명 · 프로젝트 행 ${o.stat ? o.stat.rows : '-'}개 · 입력 셀 ${o.stat ? o.stat.cells : '-'}개</div>
+      </div>
+      <button class="btn" data-act="restore" type="button">이 시점으로 되돌리기</button>
+      <button class="btn danger-soft" data-act="del" type="button" title="이 저장본 삭제">삭제</button>
+    </div>`).join('') : '<div style="padding:20px; text-align:center; color:var(--muted);">아직 저장된 이력이 없습니다. [💾 저장하기]를 눌러 첫 저장본을 만들어 보세요.</div>';
+}
+$('#btnHistory').addEventListener('click', () => { showModal(modalHistory); renderHistory(); });
+const closeHist = () => hideModal(modalHistory);
+$('#btnHistClose').addEventListener('click', closeHist);
+$('#btnHistDone').addEventListener('click', closeHist);
+modalHistory.addEventListener('click', e => { if (e.target === modalHistory) closeHist(); });
+
+const _armed = new WeakMap();
+$('#histList').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-act]'); if (!b) return;
+  const id = b.closest('.hist-item').dataset.id, act = b.dataset.act;
+  if (!_armed.get(b)) {                                   // 1차 클릭: 확인 상태로 전환
+    const orig = b.textContent; _armed.set(b, true);
+    b.textContent = act === 'restore' ? '한 번 더 눌러 되돌리기' : '한 번 더 눌러 삭제';
+    setTimeout(() => { _armed.delete(b); b.textContent = orig; }, 3000);
+    return;
+  }
+  b.disabled = true;
+  try {
+    if (act === 'del') { await Store.remove(id); await renderHistory(); return; }
+    // 되돌리기: 저장 안 된 변경이 있으면 먼저 자동 저장해 둠
+    const meta = (await Store.list()).find(x => x.id === id);
+    const json = await Store.load(id);
+    if (isDirty()) await saveSnapshot('되돌리기 전 자동 저장');
+    applyStates(JSON.parse(json));
+    await saveSnapshot(`↩ ${meta ? fmtTs(meta.ts) : ''} 시점으로 되돌림`);
+    await renderHistory();
+    notifySaved('선택한 시점으로 되돌렸습니다');
+  } catch (err) {
+    alert('처리하지 못했습니다: ' + (err && err.message ? err.message : err));
+  } finally { b.disabled = false; }
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (modalOpen(modalSave)) hideModal(modalSave);
+  else if (modalOpen(modalHistory)) hideModal(modalHistory);
+});
+
+// ----- 엑셀 다운로드 (서식 포함 .xlsx 직접 생성 · 개인별 합계/팀 합계는 엑셀 수식)
+const safeSheetName = (n, used) => { let b = String(n).replace(/[\\\/?*\[\]:]/g, '').slice(0, 31) || 'Sheet', x = b, i = 2; while (used.has(x)) x = b.slice(0, 28) + '_' + i++; used.add(x); return x; };
+
+const XL = (() => {
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const colName = c => { let s = '', n = c + 1; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; };
+  const addr = (r, c) => colName(c) + (r + 1);
+  const argb = h => 'FF' + h.replace('#', '').toUpperCase();
+
+  // ----- 스타일 레지스트리
+  class Styles {
+    constructor() { this.fonts = []; this.fills = ['<fill><patternFill patternType="none"/></fill>', '<fill><patternFill patternType="gray125"/></fill>']; this.borders = []; this.xfs = []; this.nf = new Map(); this.map = new Map();
+      this.font({}); this.border({}); this.get({}); }
+    font(o) { const x = `<font>${o.b ? '<b/>' : ''}${o.i ? '<i/>' : ''}${o.strike ? '<strike/>' : ''}<sz val="${o.sz || 10}"/><color rgb="${argb(o.fg || '#000000')}"/><name val="맑은 고딕"/><family val="2"/></font>`; let i = this.fonts.indexOf(x); if (i < 0) { i = this.fonts.length; this.fonts.push(x); } return i; }
+    fill(bg) { if (!bg) return 0; const x = `<fill><patternFill patternType="solid"><fgColor rgb="${argb(bg)}"/><bgColor indexed="64"/></patternFill></fill>`; let i = this.fills.indexOf(x); if (i < 0) { i = this.fills.length; this.fills.push(x); } return i; }
+    border(o) { const side = (n, v) => v ? `<${n} style="${v}"><color rgb="${argb(v === 'medium' ? '#404040' : '#8C8C8C')}"/></${n}>` : `<${n}/>`; const x = `<border>${side('left', o.l)}${side('right', o.r)}${side('top', o.t)}${side('bottom', o.b)}<diagonal/></border>`; let i = this.borders.indexOf(x); if (i < 0) { i = this.borders.length; this.borders.push(x); } return i; }
+    numFmt(f) { if (!f || f === 'General') return 0; if (f === '0') return 1; if (f === '0.00') return 2; if (!this.nf.has(f)) this.nf.set(f, 164 + this.nf.size); return this.nf.get(f); }
+    get(o) { const key = JSON.stringify(o); if (this.map.has(key)) return this.map.get(key);
+      const bd = o.bd ? { l: o.bl || 'thin', r: o.br || 'thin', t: o.bt || 'thin', b: o.bb || 'thin' } : {};
+      const f = this.font(o), fi = this.fill(o.bg), bi = this.border(bd), ni = this.numFmt(o.nf);
+      const al = `<alignment horizontal="${o.h || 'general'}" vertical="${o.v || 'center'}"${o.wrap ? ' wrapText="1"' : ''}/>`;
+      const xf = `<xf numFmtId="${ni}" fontId="${f}" fillId="${fi}" borderId="${bi}" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">${al}</xf>`;
+      const idx = this.xfs.length; this.xfs.push(xf); this.map.set(key, idx); return idx; }
+    xml() { const nf = [...this.nf].map(([f, id]) => `<numFmt numFmtId="${id}" formatCode="${esc(f)}"/>`).join('');
+      return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${nf ? `<numFmts count="${this.nf.size}">${nf}</numFmts>` : ''}<fonts count="${this.fonts.length}">${this.fonts.join('')}</fonts><fills count="${this.fills.length}">${this.fills.join('')}</fills><borders count="${this.borders.length}">${this.borders.join('')}</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${this.xfs.length}">${this.xfs.join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`; }
+  }
+
+  // ----- 시트
+  class Sheet {
+    constructor(st) { this.st = st; this.cells = new Map(); this.merges = []; this.cols = []; this.freeze = null; this.rowH = new Map(); this.maxR = 0; this.maxC = 0; }
+    set(r, c, o) { this.cells.set(r + ',' + c, { r, c, ...o }); if (r > this.maxR) this.maxR = r; if (c > this.maxC) this.maxC = c; }
+    // 값은 (r,c) 한 칸에만 넣고, 병합 영역 전체에 같은 스타일(테두리·배경) 적용
+    merge(r1, c1, r2, c2, o) { for (let r = r1; r <= r2; r++) for (let c = c1; c <= c2; c++) this.set(r, c, r === r1 && c === c1 ? o : { s: o.s }); if (r2 > r1 || c2 > c1) this.merges.push(`${addr(r1, c1)}:${addr(r2, c2)}`); }
+    xml() {
+      const rows = new Map();
+      this.cells.forEach(x => { if (!rows.has(x.r)) rows.set(x.r, []); rows.get(x.r).push(x); });
+      const sd = [...rows.keys()].sort((a, b) => a - b).map(r => {
+        const cs = rows.get(r).sort((a, b) => a.c - b.c).map(x => {
+          const s = this.st.get(x.s || {}), a = addr(x.r, x.c);
+          if (x.f !== undefined) return `<c r="${a}" s="${s}"><f>${esc(x.f)}</f><v>${Number.isFinite(x.v) ? x.v : 0}</v></c>`;
+          if (typeof x.v === 'number' && Number.isFinite(x.v)) return `<c r="${a}" s="${s}"><v>${x.v}</v></c>`;
+          if (x.v === undefined || x.v === null || x.v === '') return `<c r="${a}" s="${s}"/>`;
+          return `<c r="${a}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${esc(x.v)}</t></is></c>`;
+        }).join('');
+        const h = this.rowH.get(r);
+        return `<row r="${r + 1}"${h ? ` ht="${h}" customHeight="1"` : ''}>${cs}</row>`;
+      }).join('');
+      const cols = this.cols.length ? `<cols>${this.cols.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols>` : '';
+      const pane = this.freeze ? `<pane ${this.freeze.c ? `xSplit="${this.freeze.c}" ` : ''}${this.freeze.r ? `ySplit="${this.freeze.r}" ` : ''}topLeftCell="${addr(this.freeze.r, this.freeze.c)}" activePane="${this.freeze.r && this.freeze.c ? 'bottomRight' : this.freeze.r ? 'bottomLeft' : 'topRight'}" state="frozen"/>` : '';
+      return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="A1:${addr(this.maxR, this.maxC)}"/><sheetViews><sheetView workbookViewId="0">${pane}</sheetView></sheetViews><sheetFormatPr defaultRowHeight="16"/>${cols}<sheetData>${sd}</sheetData>${this.merges.length ? `<mergeCells count="${this.merges.length}">${this.merges.map(m => `<mergeCell ref="${m}"/>`).join('')}</mergeCells>` : ''}<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`;
+    }
+  }
+
+  // ----- ZIP (무압축) + CRC32
+  const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  const crc32 = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  function zip(files) {
+    const enc = new TextEncoder(), chunks = [], central = []; let off = 0;
+    const u16 = v => [v & 255, (v >>> 8) & 255], u32 = v => [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255];
+    files.forEach(([name, text]) => {
+      const nb = enc.encode(name), data = enc.encode(text), crc = crc32(data);
+      const lh = new Uint8Array([0x50, 0x4b, 3, 4, ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(data.length), ...u32(data.length), ...u16(nb.length), ...u16(0)]);
+      chunks.push(lh, nb, data);
+      central.push(new Uint8Array([0x50, 0x4b, 1, 2, ...u16(20), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(data.length), ...u32(data.length), ...u16(nb.length), ...u16(0), ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(off)]), nb);
+      off += lh.length + nb.length + data.length;
+    });
+    let csize = 0; central.forEach(c => { csize += c.length; });
+    const end = new Uint8Array([0x50, 0x4b, 5, 6, ...u16(0), ...u16(0), ...u16(files.length), ...u16(files.length), ...u32(csize), ...u32(off), ...u16(0)]);
+    const all = [...chunks, ...central, end], out = new Uint8Array(all.reduce((s, x) => s + x.length, 0)); let p = 0; all.forEach(x => { out.set(x, p); p += x.length; });
+    return out;
+  }
+
+  class Workbook {
+    constructor() { this.st = new Styles(); this.sheets = []; }
+    add(name) { const ws = new Sheet(this.st); this.sheets.push({ name, ws }); return ws; }
+    build() {
+      const n = this.sheets.length, X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+      const sheetsXml = this.sheets.map((s, i) => [`xl/worksheets/sheet${i + 1}.xml`, s.ws.xml()]);   // 스타일 등록이 끝난 뒤 styles.xml 생성
+      const files = [
+        ['[Content_Types].xml', `${X}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>${this.sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`],
+        ['_rels/.rels', `${X}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+        ['xl/workbook.xml', `${X}<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView activeTab="0"/></bookViews><sheets>${this.sheets.map((s, i) => `<sheet name="${esc(s.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>`],
+        ['xl/_rels/workbook.xml.rels', `${X}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${this.sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${n + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+        ['xl/styles.xml', this.st.xml()], ...sheetsXml];
+      return zip(files);
+    }
+  }
+  return { Workbook, colName, addr };
+})();
+
+// ----- 색상표
+const XC = { dark: '#2F4B6E', sub: '#D9E1F2', tot: '#FFE699', B: '#DDEBF7', U: '#E2EFDA', E: '#FFF2CC', band: ['#EEF3FA', '#F3F9EE'], ok: '#C6E0B4', out: '#F4B6B6', gray: '#F2F2F2' };
+
+function buildTeamSheet(wb, t, name) {
+  const ws = wb.add(name), st = TEAM_STATES[t.id];
+  const C0 = 6, CS = 18, CM = 19, LAST = CM;
+  const withEx = hasExTable(st), all = teamCalcFor(st, t, false), ex = teamCalcFor(st, t, true);
+  const S = (o) => Object.assign({ bd: true }, o);
+  ws.cols = [5, 24, 10, 7, 7, 56, ...Array(M).fill(7.5), 9, 24];
+  ws.freeze = { r: 0, c: 6 };
+
+  ws.merge(0, 0, 0, LAST, { v: `${t.title} — 2026년 월별 투입 실적 (M/M)`, s: { bg: XC.dark, fg: '#FFFFFF', b: true, sz: 13, h: 'left', bd: true } });
+  ws.rowH.set(0, 24);
+  ws.merge(1, 0, 1, LAST, { v: '구분: B1·B2·B3=Billable, U=Util, E=기타 · 개인별 ①②③ 합계와 팀 합계는 엑셀 수식입니다 · 퇴사자 포함 · 색: 파랑=Billable, 초록=Util, 노랑=기타', s: { i: true, fg: '#595959', h: 'left' } });
+
+  const labs = ['Billable (B1+B2+B3) 합계', 'Util (U) 합계', '기타 (E) 합계', '인원', 'Billable', 'Util', '기타', '합계 (B + U)'];
+  const tblH = 1 + labs.length, topAll = 3, topEx = topAll + tblH + 1;
+  let r = (withEx ? topEx + tblH : topAll + tblH) + 1;
+
+  // 개인별 블록
+  const sumRow = [];
+  const hs = { bg: XC.dark, fg: '#FFFFFF', b: true, h: 'center', bd: true };
+  ['No.', '이름', '직위/직책', '상태', '구분', '프로젝트 / 비고'].forEach((x, c) => ws.set(r, c, { v: x, s: hs }));
+  for (let j = 0; j < M; j++) ws.set(r, C0 + j, { v: `${j + 1}월`, s: hs });
+  ws.set(r, CS, { v: '합계', s: hs }); ws.set(r, CM, { v: '메모', s: hs });
+  r++;
+  st.people.forEach((p, pi) => {
+    const band = XC.band[pi % 2], out = (p.status || '재직') !== '재직', nP = p.rows.length;
+    const top = r, bottom = r + nP + 3;                       // 헤더행 + 프로젝트 행들 + ①②③
+    const bs = (rr, o = {}) => S(Object.assign({ bt: rr === top ? 'medium' : 'thin', bb: rr === bottom ? 'medium' : 'thin' }, o));
+    // 인원 식별 영역(A~D)은 블록 전체를 세로 병합하여 색으로 구분
+    const idS = { bg: band, bd: true, bt: 'medium', bb: 'medium', h: 'center', wrap: true, b: true, fg: out ? '#7F7F7F' : '#000000' };
+    ws.merge(top, 0, bottom, 0, { v: pi + 1, s: idS });
+    ws.merge(top, 1, bottom, 1, { v: p.name + (p.note ? '\n' + p.note : ''), s: Object.assign({}, idS, { h: 'left' }) });
+    ws.merge(top, 2, bottom, 2, { v: p.pos || '', s: idS });
+    ws.merge(top, 3, bottom, 3, { v: p.status || '재직', s: Object.assign({}, idS, { bg: out ? XC.out : XC.ok }) });
+    // 개인 구분 행
+    ws.set(top, 4, { v: p.cat, s: bs(top, { bg: band, b: true, h: 'center' }) });
+    ws.set(top, 5, { v: '개인 구분 (프로젝트별 구분은 아래 행)', s: bs(top, { bg: band, i: true, fg: '#595959' }) });
+    for (let c = C0; c <= CM; c++) ws.set(top, c, { s: bs(top, { bg: band }) });
+    r++;
+    const a = r;
+    p.rows.forEach(row => {
+      const k = row.cat[0], cf = XC[k] || null;
+      ws.set(r, 4, { v: row.cat, s: bs(r, { bg: cf, h: 'center', b: true }) });
+      ws.set(r, 5, { v: row.proj, s: bs(r, { wrap: true }) });
+      row.m.forEach((v, j) => ws.set(r, C0 + j, { v: typeof v === 'number' ? v : undefined, s: bs(r, { nf: '0.00', h: 'center' }) }));
+      const rs = row.m.reduce((x, v) => x + (typeof v === 'number' ? v : 0), 0);
+      ws.set(r, CS, { v: rs, f: `SUM(${XL.colName(C0)}${r + 1}:${XL.colName(C0 + M - 1)}${r + 1})`, s: bs(r, { nf: '0.00', h: 'center', b: true, bg: XC.gray }) });
+      ws.set(r, CM, { v: row.memo || '', s: bs(r, { wrap: true, fg: '#595959' }) });
+      r++;
+    });
+    const b = r - 1, sm = sums(p), sr = {};
+    [['B', '①', 'Billable 합계 (B1+B2+B3)'], ['U', '②', 'Util 소계 (U)'], ['E', '③', '기타 소계 (E)']].forEach(([k, mark, lab]) => {
+      ws.set(r, 4, { v: mark, s: bs(r, { bg: XC[k], h: 'center', b: true }) });
+      ws.set(r, 5, { v: lab, s: bs(r, { bg: XC[k], b: true }) });
+      for (let j = 0; j < M; j++) {
+        const f = nP ? `SUMIF($E$${a + 1}:$E$${b + 1},"${k}*",${XL.colName(C0 + j)}$${a + 1}:${XL.colName(C0 + j)}$${b + 1})` : undefined;
+        ws.set(r, C0 + j, { v: sm[k][j], f, s: bs(r, { bg: XC[k], nf: '0.00', h: 'center', b: true }) });
+      }
+      ws.set(r, CS, { v: sm[k].reduce((x, v) => x + v, 0), f: `SUM(${XL.colName(C0)}${r + 1}:${XL.colName(C0 + M - 1)}${r + 1})`, s: bs(r, { bg: XC[k], nf: '0.00', h: 'center', b: true }) });
+      ws.set(r, CM, { s: bs(r, { bg: XC[k] }) });
+      sr[k] = r; r++;
+    });
+    sumRow.push(sr);
+  });
+
+  // 팀 합계 표 (팀장 포함: 수식 / 팀장 제외: 값)
+  const writeTop = (top, title, c, isEx) => {
+    ws.merge(top, 1, top, 5, { v: title, s: { bg: XC.dark, fg: '#FFFFFF', b: true, h: 'left', bd: true } });
+    for (let j = 0; j < M; j++) ws.set(top, C0 + j, { v: `${j + 1}월`, s: hs });
+    ws.set(top, CS, { v: '합계', s: hs });
+    const rB = top + 1, rU = top + 2, rE = top + 3, rH = top + 4, rRB = top + 5, rRU = top + 6, rRE = top + 7, rBU = top + 8;
+    labs.forEach((lab, i) => ws.merge(top + 1 + i, 1, top + 1 + i, 5, { v: lab, s: { bg: i === 7 ? XC.tot : XC.sub, b: true, bd: true } }));
+    const keys = ['B', 'U', 'E'], cell = (rr, cc, o) => ws.set(rr, cc, o);
+    for (let j = 0; j < M; j++) {
+      const L = XL.colName(C0 + j);
+      keys.forEach((k, i) => cell(top + 1 + i, C0 + j, { v: c.tot[k][j], f: !isEx && sumRow.length ? sumRow.map(sr => `${L}${sr[k] + 1}`).join('+') : undefined, s: S({ nf: '0.00', h: 'center' }) }));
+      cell(rH, C0 + j, { v: typeof c.hc[j] === 'number' ? c.hc[j] : undefined, s: S({ nf: '0', h: 'center', b: true }) });
+      [['B', rRB, rB, c.rB], ['U', rRU, rU, c.rU], ['E', rRE, rE, c.rE]].forEach(([k, rr, src, arr]) =>
+        cell(rr, C0 + j, { v: arr[j], f: !isEx ? `IF(${L}${rH + 1}=0,0,${L}${src + 1}/${L}${rH + 1})` : undefined, s: S({ nf: '0.0%', h: 'center' }) }));
+      cell(rBU, C0 + j, { v: c.rBU[j], f: !isEx ? `${L}${rRB + 1}+${L}${rRU + 1}` : undefined, s: S({ nf: '0.0%', h: 'center', b: true, bg: XC.tot }) });
+    }
+    [rB, rU, rE].forEach((rr, i) => {
+      const sv = [0,1,2,3,4,5,6,7,8,9,10,11].reduce((x, j) => x + ((ws.cells.get(rr + ',' + (C0 + j)) || {}).v || 0), 0);
+      cell(rr, CS, { v: sv, f: `SUM(${XL.colName(C0)}${rr + 1}:${XL.colName(C0 + M - 1)}${rr + 1})`, s: S({ nf: '0.00', h: 'center', b: true, bg: XC.gray }) });
+    });
+    [rH, rRB, rRU, rRE, rBU].forEach(rr => cell(rr, CS, { s: S({ bg: XC.gray }) }));
+  };
+  writeTop(topAll, '팀 합계 (팀장 포함)', all, false);
+  if (withEx) writeTop(topEx, '팀 합계 (팀장 제외 · 값)', ex, true);
+  return ws;
+}
+
+function buildHQSheet(wb, name) {
+  const ws = wb.add(name), S = o => Object.assign({ bd: true }, o);
+  ws.cols = [26, ...Array(M).fill(9.5)];
+  const hs = { bg: XC.dark, fg: '#FFFFFF', b: true, h: 'center', bd: true };
+  let r = 0;
+  const mk = (title, ex) => {
+    const c = hqCalc(ex);
+    ws.set(r, 0, { v: title, s: Object.assign({}, hs, { h: 'left' }) });
+    for (let j = 0; j < M; j++) ws.set(r, 1 + j, { v: `${j + 1}월`, s: hs });
+    r++;
+    [['인원', c.hc, '0'], ['Billable', c.rB, '0.0%'], ['Util', c.rU, '0.0%'], ['기타', c.rE, '0.0%'], ['합계 (B+U)', c.rBU, '0.0%']].forEach(([lab, arr, nf], i) => {
+      ws.set(r, 0, { v: lab, s: S({ bg: i === 4 ? XC.tot : XC.sub, b: true }) });
+      arr.forEach((v, j) => ws.set(r, 1 + j, { v, s: S({ nf, h: 'center', b: i === 4 || i === 0, bg: i === 4 ? XC.tot : null }) }));
+      r++;
+    });
+    r++;
+    ws.set(r, 0, { v: '구분', s: Object.assign({}, hs, { h: 'left' }) });
+    ['1분기', '2분기', '상반기', '3분기', '4분기', '하반기', '26년'].forEach((h, j) => ws.set(r, 1 + j, { v: h, s: hs }));
+    r++;
+    const b = periodStats(c.rB), u = periodStats(c.rU);
+    [['Billable', b], ['Util', u], ['Billable + Util', b.map((v, i) => v + u[i])]].forEach(([lab, arr], i) => {
+      ws.set(r, 0, { v: lab, s: S({ bg: i === 2 ? XC.tot : XC.sub, b: true }) });
+      arr.forEach((v, j) => ws.set(r, 1 + j, { v, s: S({ nf: '0.0%', h: 'center', b: i === 2, bg: i === 2 ? XC.tot : null }) }));
+      r++;
+    });
+    r += 2;
+  };
+  mk(ORG.hq, false); mk(ORG.hq + ' (팀장 제외)', true);
+  return ws;
+}
+
+function buildCmpSheet(wb, name) {
+  const ws = wb.add(name), S = o => Object.assign({ bd: true }, o);
+  ws.cols = [26, ...Array(M * 2).fill(8.5)];
+  ws.freeze = { r: 0, c: 1 };
+  const hs = { bg: XC.dark, fg: '#FFFFFF', b: true, h: 'center', bd: true };
+  let r = 0;
+  cmpOrder().forEach(id => {
+    const t = TEAMS.find(x => x.id === id), st = TEAM_STATES[id];
+    const all = teamCalcFor(st, t, false), ex = teamCalcFor(st, t, true);
+    ws.merge(r, 0, r + 1, 0, { v: t.name, s: Object.assign({}, hs, { h: 'left' }) });
+    for (let j = 0; j < M; j++) {
+      ws.merge(r, 1 + j * 2, r, 2 + j * 2, { v: `${j + 1}월`, s: hs });
+      ws.set(r + 1, 1 + j * 2, { v: '팀장포함', s: { bg: XC.sub, b: true, h: 'center', bd: true, sz: 9 } });
+      ws.set(r + 1, 2 + j * 2, { v: '팀장제외', s: { bg: XC.sub, b: true, h: 'center', bd: true, sz: 9, fg: '#595959' } });
+    }
+    r += 2;
+    ['Billable (B1+B2+B3) 합계', 'Util (U) 합계', '기타 (E) 합계', '인원', 'Billable', 'Util', '기타', '합계 (B + U)'].forEach((lab, i) => {
+      const pick = c => [c.tot.B, c.tot.U, c.tot.E, c.hc, c.rB, c.rU, c.rE, c.rBU][i], nf = i < 3 ? '0.00' : i === 3 ? '0' : '0.0%';
+      ws.set(r, 0, { v: lab, s: S({ bg: i === 7 ? XC.tot : XC.sub, b: true }) });
+      for (let j = 0; j < M; j++) {
+        const a = pick(all)[j], e = pick(ex)[j];
+        ws.set(r, 1 + j * 2, { v: typeof a === 'number' ? a : undefined, s: S({ nf, h: 'center', b: i === 7, bg: i === 7 ? XC.tot : null }) });
+        ws.set(r, 2 + j * 2, { v: typeof e === 'number' ? e : undefined, s: S({ nf, h: 'center', b: i === 7, bg: i === 7 ? XC.tot : XC.gray, fg: '#595959' }) });
+      }
+      r++;
+    });
+    r += 1;
+  });
+  return ws;
+}
+
+async function exportExcel() {
+  const btn = $('#btnExportExcel'); btn.disabled = true;
+  try {
+    const wb = new XL.Workbook(), used = new Set();
+    TEAMS.forEach(t => {
+      const nm = safeSheetName(t.name, used);
+      if (t.kind === 'rollup') buildHQSheet(wb, nm);
+      else if (t.kind === 'compare') buildCmpSheet(wb, nm);
+      else buildTeamSheet(wb, t, nm);
+    });
+    const buf = wb.build();
+    const d = new Date(), name = `${ORG.hq.replace(/[\\/:*?"<>|]/g, '')}_실적관리_${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}_${pad2(d.getHours())}${pad2(d.getMinutes())}.xlsx`;
+    window.__lastExport = buf;
+    let saved = false;
+    try {
+      const dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null;
+      if (dl) { await dl.save({ filename: name, data: buf }); saved = true; }
+    } catch (e) { if (e && e.code === 'declined') { return; } console.warn('downloads capability failed', e); }
+    if (!saved) {
+      const url = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+      const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    }
+    notifySaved('엑셀 파일을 만들었습니다');
+  } catch (e) {
+    console.error(e); alert('엑셀 파일을 만들지 못했습니다: ' + (e && e.message ? e.message : e));
+  } finally { btn.disabled = false; }
+}
+$('#btnExportExcel').addEventListener('click', exportExcel);
+
+// ----- 팀명 · 본부명 수정
+const modalNames = $('#modalNames');
+function openNames(focusId) {
+  const delBtn = t => t.custom ? `<button class="btn danger-soft" type="button" data-delteam="${t.id}" style="padding:3px 9px; font-size:12px;">팀 삭제</button>` : '';
+  $('#namesForm').innerHTML = [`<div style="margin-bottom:10px;"><label for="nm_org" style="display:block; font-weight:700; margin-bottom:4px;">본부명</label><input id="nm_org" class="form-control" data-nm="__hq" maxlength="40" value="${esc(ORG.hq)}"></div>`]
+    .concat(TEAMS.filter(t => t.id !== 'sum').map(t => `<div style="margin-bottom:8px;"><label for="nm_${t.id}" style="display:block; font-size:12px; color:var(--muted); margin-bottom:3px;">${t.kind === 'team' ? (t.custom ? '팀명 (추가한 팀)' : '팀명') : '탭 이름 (팀별 비교)'}${t.custom ? '' : ` <span style="opacity:.7">· 기본: ${esc(TEAM_ORIG.find(x => x.id === t.id).name)}</span>`}</label><div style="display:flex; gap:6px;"><input id="nm_${t.id}" class="form-control" data-nm="${t.id}" maxlength="40" value="${esc(t.name)}" style="flex:1">${delBtn(t)}</div></div>`)).join('');
+  showModal(modalNames);
+  setTimeout(() => { const el = $('#nm_' + (focusId && focusId !== 'sum' ? focusId : 'org')); if (el) { el.focus(); el.select(); } }, 30);
+}
+function applyNames(reset) {
+  const nm = {};
+  let hq = ORG.hq;
+  document.querySelectorAll('#namesForm input[data-nm]').forEach(i => {
+    const v = reset ? '' : i.value.trim();
+    const cu = (ORG.custom || []).find(c => c.id === i.dataset.nm);
+    if (cu) { if (!reset && v) cu.name = v; return; }            // 추가한 팀은 이름을 직접 보관
+    if (i.dataset.nm === '__hq') hq = v || 'ICT사업본부';
+    else if (v && v !== (TEAM_ORIG.find(x => x.id === i.dataset.nm) || {}).name) nm[i.dataset.nm] = v;
+  });
+  ORG.hq = hq; ORG.names = nm;
+  applyOrg();
+  hideModal(modalNames);
+  switchTeam(currentTeamId);
+  updateSaveChip();
+  notifySaved('팀명·본부명이 변경되었습니다');
+}
+$('#btnRename').addEventListener('click', () => openNames(currentTeamId));
+$('#teamTabs').addEventListener('dblclick', e => { const b = e.target.closest('.tab-btn'); if (b) openNames(b.dataset.team); });
+$('#btnNamesOk').addEventListener('click', () => applyNames(false));
+function addTeam() {
+  const name = $('#nm_new').value.trim();
+  if (!name) { $('#nm_new').focus(); return; }
+  if ((ORG.custom || []).length >= 20) { alert('팀은 최대 20개까지 추가할 수 있습니다.'); return; }
+  const id = 't' + Date.now().toString(36);
+  applyNames(false);                                   // 입력 중이던 이름 변경도 함께 적용
+  ORG.custom.push({ id, name });
+  TEAM_ORIG.push({ id, name });
+  applyOrg();
+  switchTeam(id);
+  updateSaveChip();
+  notifySaved(`${name} 팀이 추가되었습니다`);
+}
+$('#btnAddTeam').addEventListener('click', addTeam);
+$('#nm_new').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); addTeam(); } });
+$('#namesForm').addEventListener('click', e => {
+  const b = e.target.closest('[data-delteam]'); if (!b) return;
+  if (!arm(b, '정말 삭제? (인원·실적 모두 삭제)')) return;
+  const id = b.dataset.delteam, t = TEAMS.find(x => x.id === id);
+  applyNames(false);
+  ORG.custom = ORG.custom.filter(c => c.id !== id);
+  if (ORG.names) delete ORG.names[id];
+  applyOrg();
+  if (currentTeamId === id) currentTeamId = 'sum';
+  switchTeam(currentTeamId);
+  updateSaveChip();
+  notifySaved(`${t ? t.name : '팀'} 삭제됨`);
+});
+$('#btnNamesReset').addEventListener('click', () => applyNames(true));
+$('#btnNamesCancel').addEventListener('click', () => hideModal(modalNames));
+$('#btnNamesClose').addEventListener('click', () => hideModal(modalNames));
+modalNames.addEventListener('click', e => { if (e.target === modalNames) hideModal(modalNames); });
+modalNames.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); applyNames(false); } if (e.key === 'Escape') hideModal(modalNames); });
+
+// ----- 시작 시: 가장 최근 저장본 불러오기
+(async function initPersistence() {
+  await Store.init();
+  try {
+    const list = await Store.list();
+    if (list[0]) {
+      applyStates(JSON.parse(await Store.load(list[0].id)));
+      lastSavedTs = list[0].ts;
+      if (Store.mode === 'server') Store.baseId = list[0].id;
+    }
+  } catch (e) { console.warn('저장본을 불러오지 못했습니다', e); }
+  lastSavedJson = curJson();
+  updateSaveChip();
+})();
+
+/* ---------- 표 영역 높이를 화면에 맞춰, 가로폭이 좁아져도 가로 스크롤바가 항상 보이게 함 ---------- */
+function fitScroller() {
+  const sc = $('#scroller');
+  if (!sc || !sc.offsetParent) return;
+  const top = sc.getBoundingClientRect().top + window.scrollY;
+  const fit = window.innerHeight - top - 14;
+  if (fit >= 320) { sc.style.height = fit + 'px'; sc.style.position = ''; sc.style.top = ''; sc.style.zIndex = ''; }
+  else {            // 머리 영역이 길어 표가 화면 아래로 밀리는 좁은 화면: 스크롤하면 표가 화면 위에 고정되어 가로 스크롤바가 보이게
+    sc.style.height = Math.max(240, window.innerHeight - 24) + 'px';
+    sc.style.position = 'sticky'; sc.style.top = '8px'; sc.style.zIndex = '5';
+  }
+}
+window.addEventListener('resize', fitScroller);
+if (window.ResizeObserver) {
+  const ro = new ResizeObserver(fitScroller);
+  document.querySelectorAll('header, #teamTabs, #teamView .bar, #teamView .legend').forEach(el => ro.observe(el));
+}
+new MutationObserver(() => requestAnimationFrame(fitScroller)).observe($('#teamView'), { attributes: true, attributeFilter: ['hidden', 'style', 'class'] });
+['click', 'input'].forEach(ev => document.addEventListener(ev, () => requestAnimationFrame(fitScroller), true));
+window.addEventListener('load', fitScroller);
+
+// 초기 렌더링 실행
+switchTeam('sum');
+</script>
+</body>
+</html>
